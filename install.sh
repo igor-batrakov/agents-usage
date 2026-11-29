@@ -66,8 +66,9 @@ for _ in $(seq 120); do
     [ "$missing" -lt 3 ] || break
     sleep 0.5
 done
-# Without a lock only when the lock file never showed up; a lock released during the last wait is not that.
-if [ -z "$locked" ] && [ "$missing" -lt 3 ]; then
+# Without a lock only when the lock file never showed up (and is not there now); a lock released during the last
+# wait is not that.
+if [ -z "$locked" ] && { [ "$missing" -lt 3 ] || [ -e "$lock" ]; }; then
     fail "another install into $DEST is still running; if there is none, delete $lock and try again"
 fi
 
@@ -76,6 +77,8 @@ fi
 new=$(mktemp -d "$DEST/.agents-usage-install.XXXXXX") || fail "cannot write to $DEST"
 ditto "$work/$APP" "$new/$APP" || fail "could not copy the app to $DEST"
 
+# From here to the end the old app is removed and the new one moved in: a signal must not stop it in between.
+trap '' INT TERM HUP
 # A running copy keeps the old binary; quit it before replacing. -a: when the app's updater runs this
 # script, the app is its ancestor, and pkill skips ancestors by default.
 pkill -a -x UsageWidget 2>/dev/null && sleep 1 || true
