@@ -107,6 +107,16 @@ struct ReviewChainTab: View {
                     Text(L("A round is one run of the whole chain; the remarks of the last one are fixed without another review. The number is shared by all reviewers; a project can set its own in .revolver.json."))
                         .font(.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    if let timeout = chainSettings.reviewTimeoutMin {
+                        Stepper(value: Binding(get: { timeout }, set: { chain.setTimeout($0) }),
+                                in: RevoSettings.timeouts) {
+                            Text(L("Review time limit: %d min", timeout))
+                        }
+                        .fixedSize()
+                        Text(L("For codex and claude. A review that runs longer is stopped and handed to a fallback that runs if it gives no review."))
+                            .font(.caption).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     Picker(L("No review from a required reviewer:"),
                            selection: Binding(get: { chainSettings.missingReview }, set: { chain.setMissingReview($0) })) {
                         Text(chain.missingReview("ask")).tag("ask")

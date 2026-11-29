@@ -348,6 +348,11 @@ final class ReviewChain {
         draft?.settings?.reviewRounds = rounds
     }
 
+    func setTimeout(_ minutes: Int) {
+        guard editable, draft?.settings?.reviewTimeoutMin != nil else { return }
+        draft?.settings?.reviewTimeoutMin = minutes
+    }
+
     func setLanguage(_ lang: String?) {
         guard editable else { return }
         draft?.settings?.lang = lang
@@ -599,6 +604,8 @@ final class ReviewChain {
         for c in diff.settings {
             switch c.field {
             case "review_rounds": lines.append(L("Review rounds: %@ → %@", value(c.old), value(c.new)))
+            case "review_timeout_min":
+                lines.append(L("Review time limit: %@ → %@ min", value(c.old), value(c.new)))
             case "lang": lines.append(L("Review language: %@ → %@", language(c.old), language(c.new)))
             case "missing_review":
                 lines.append(L("No review from a required reviewer: %@", missingReview(c.new?.description ?? "")))

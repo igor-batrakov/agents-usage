@@ -60,7 +60,7 @@ enum Demo {
                 "takes_over": "any_fail", "role": "fallback"},
                {"id": "astra", "engine": "codex", "model": "gpt-6-astra", "effort": "high", "on": false,
                 "takes_over": "any_fail", "role": "fallback"}],
-             "settings": {"review_rounds": 2, "lang": null, "missing_review": "ask"},
+             "settings": {"review_rounds": 2, "lang": null, "missing_review": "ask", "review_timeout_min": 30},
              "state": {"sol": \(limited), "astra": \(limited), "vertex": \(free), "opus": \(free), "fable": \(free)}}
             """
         let pattern = #""model_pattern": "^[A-Za-z0-9._-]+$""#

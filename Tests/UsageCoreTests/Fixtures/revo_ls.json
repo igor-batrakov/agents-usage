@@ -87,12 +87,14 @@
  "settings": {
   "review_rounds": 2,
   "lang": "ru",
-  "missing_review": "ask"
+  "missing_review": "ask",
+  "review_timeout_min": 30
  },
  "effective_settings": {
   "review_rounds": 2,
   "lang": "ru",
-  "missing_review": "ask"
+  "missing_review": "ask",
+  "review_timeout_min": 30
  },
  "state": {
   "sol": {

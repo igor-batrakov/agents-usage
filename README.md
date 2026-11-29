@@ -142,7 +142,7 @@ the release page instead. Settings → About has a manual check and a switch to 
   pass any effort to is marked red and cannot be applied. Lists older than a day are fetched when the tab opens; **Update model
   lists** fetches them all (no model is run). A Vertex reviewer has its Google Cloud project, typed or picked
   from your gcloud account; by default it follows the project gcloud is switched to. Below: review rounds per commit,
-  the review language and what to do when a required reviewer gives no review. Apply shows what will change
+  the review language, the time limit of one codex or claude review (then it goes to a fallback) and what to do when a required reviewer gives no review. Apply shows what will change
   first. The app goes through `revo apply` and never edits revo's files itself.
 - **About.** Version, update check, links to the project.
 
