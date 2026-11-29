@@ -79,16 +79,24 @@ public struct RevoSettings: Decodable, Equatable, Sendable {
     public var lang: String?
     /// A required block got no review while others did: `ask` (the commit waits for the user) or `note`.
     public var missingReview: String
+    /// The longest one codex or claude review may run, minutes (1–240); then revo kills it and `any_fail` fallbacks
+    /// take over. nil: revo is older and does not know the setting, so it is neither shown nor sent.
+    public var reviewTimeoutMin: Int?
 
     public static let rounds = 1...20
+    public static let timeouts = 1...240
 
-    enum CodingKeys: String, CodingKey { case reviewRounds = "review_rounds", lang, missingReview = "missing_review" }
+    enum CodingKeys: String, CodingKey {
+        case reviewRounds = "review_rounds", lang, missingReview = "missing_review"
+        case reviewTimeoutMin = "review_timeout_min"
+    }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         reviewRounds = try c.decodeIfPresent(Int.self, forKey: .reviewRounds) ?? 2
         lang = try c.decodeIfPresent(String.self, forKey: .lang)
         missingReview = try c.decodeIfPresent(String.self, forKey: .missingReview) ?? "ask"
+        reviewTimeoutMin = try c.decodeIfPresent(Int.self, forKey: .reviewTimeoutMin)
     }
 }
 
@@ -440,17 +448,19 @@ public struct RevoOps: Equatable, Sendable {
     /// nil: unchanged; `.some(nil)`: remove `lang`, the language follows the environment again.
     public var lang: String??
     public var missingReview: String?
+    public var reviewTimeoutMin: Int?
     /// The role of every kept block, sent with any edit so revo writes derived roles into the file. Not an edit:
     /// it is not replayed onto another version of the chain.
     public var roles: [String: String] = [:]
 
     public var isEmpty: Bool {
         remove.isEmpty && add.isEmpty && order == nil && set.isEmpty && reviewRounds == nil && lang == nil
-            && missingReview == nil
+            && missingReview == nil && reviewTimeoutMin == nil
     }
 
     public init(remove: [String] = [], add: [RevoBlock] = [], order: [String]? = nil, set: [String: BlockEdit] = [:],
-                reviewRounds: Int? = nil, lang: String?? = nil, missingReview: String? = nil) {
+                reviewRounds: Int? = nil, lang: String?? = nil, missingReview: String? = nil,
+                reviewTimeoutMin: Int? = nil) {
         self.remove = remove
         self.add = add
         self.order = order
@@ -458,6 +468,7 @@ public struct RevoOps: Equatable, Sendable {
         self.reviewRounds = reviewRounds
         self.lang = lang
         self.missingReview = missingReview
+        self.reviewTimeoutMin = reviewTimeoutMin
     }
 
     /// The edits that turn `old` into `new`: only changed fields, the order only if it differs from the natural one.
@@ -497,6 +508,8 @@ public struct RevoOps: Equatable, Sendable {
             if a.reviewRounds != b.reviewRounds { ops.reviewRounds = b.reviewRounds }
             if a.lang != b.lang { ops.lang = .some(b.lang) }
             if a.missingReview != b.missingReview { ops.missingReview = b.missingReview }
+            // Never nil from a value: revo refuses null, and an older revo does not know the field.
+            if let t = b.reviewTimeoutMin, a.reviewTimeoutMin != t { ops.reviewTimeoutMin = t }
         }
         if !ops.isEmpty {
             ops.roles = Dictionary(new.blocks.filter { before[$0.id] != nil }.map { ($0.id, $0.role) },
@@ -543,6 +556,10 @@ public struct RevoOps: Equatable, Sendable {
             if let reviewRounds { result.settings?.reviewRounds = reviewRounds }
             if let lang { result.settings?.lang = lang }
             if let missingReview { result.settings?.missingReview = missingReview }
+            // Only where that revo knows the setting.
+            if let reviewTimeoutMin, result.settings?.reviewTimeoutMin != nil {
+                result.settings?.reviewTimeoutMin = reviewTimeoutMin
+            }
         }
         return result
     }
@@ -578,6 +595,7 @@ public struct RevoOps: Equatable, Sendable {
         if let reviewRounds { settings["review_rounds"] = reviewRounds }
         if let lang { settings["lang"] = lang ?? NSNull() }
         if let missingReview { settings["missing_review"] = missingReview }
+        if let reviewTimeoutMin { settings["review_timeout_min"] = reviewTimeoutMin }
         if !settings.isEmpty { root["settings"] = settings }
         return (try? JSONSerialization.data(withJSONObject: root, options: [.sortedKeys])) ?? Data()
     }

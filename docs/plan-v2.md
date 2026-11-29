@@ -17,6 +17,8 @@ Backlog from the audit of 20.11.2026 (the fixes went into 0.4.4):
   BigQuery `error.message`, a body that is not JSON); `Format.resetIn` on round boundaries (`1d 0h`, `2h 0m`).
 - Move the pure logic of `ReviewChain` (`describe`, `name(_:among:)`, `note`, `limitedReviewers`) into
   `UsageCore`, so it is covered by tests; `Sources/UsageWidget` has none.
+- `revo stats --all --json` (revo journals, no network) on the Review chain tab, on demand: per model for 30 days,
+  reviews, failures, 429s, average time, share of reviews with no remarks.
 - API key field: Enter saves the key, and the section shows whether a key is saved (never the key itself).
 
 ## Decisions

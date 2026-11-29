@@ -31,6 +31,7 @@ import Testing
         #expect(chain.settings?.reviewRounds == 2)
         #expect(chain.settings?.lang == "ru")
         #expect(chain.settings?.missingReview == "ask")
+        #expect(chain.settings?.reviewTimeoutMin == 30)
         #expect(chain.state["sol"] == RevoBlockState(limitUntil: 1792745400, active: true))
         #expect(chain.state["gemini"] == RevoBlockState(limitUntil: nil, active: false))
         let before = Date(timeIntervalSince1970: 1792745000), after = Date(timeIntervalSince1970: 1792745500)
@@ -48,6 +49,7 @@ import Testing
             """)
         #expect(chain.settings?.missingReview == "ask")
         #expect(chain.settings?.lang == nil)
+        #expect(chain.settings?.reviewTimeoutMin == nil)   // an older revo: no default, never sent
         #expect(chain.state.isEmpty)
         #expect(chain.chain.first?.takesOver == "limit")
     }
@@ -338,6 +340,23 @@ import Testing
         #expect(ops.set["gemini"] == .init(role: "required", takesOver: "-"))
         #expect(ops.missingReview == "note")
         #expect(json(ops).contains(#""settings":{"missing_review":"note"}"#))
+    }
+
+    @Test func reviewTimeoutIsSentOnlyWhenChanged() throws {
+        let old = draft(try Revo.decode((0, fixture("revo_ls"))))
+        var new = old
+        new.settings?.reviewTimeoutMin = 45
+        let ops = RevoOps.between(old, new)
+        #expect(ops.reviewTimeoutMin == 45)
+        #expect(json(ops).contains(#""settings":{"review_timeout_min":45}"#))
+        #expect(ops.applied(to: old) == new)
+
+        // revo without the setting: the edit is not replayed onto it, and nil is never sent.
+        var older = old
+        older.settings?.reviewTimeoutMin = nil
+        #expect(ops.applied(to: older).settings?.reviewTimeoutMin == nil)
+        #expect(RevoOps.between(old, older).isEmpty)
+        #expect(!json(RevoOps.between(older, older)).contains("review_timeout_min"))
     }
 
     @Test func addedBlocksGetFreeIDsAndRemovedAreListed() throws {

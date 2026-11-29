@@ -180,6 +180,7 @@
 "%@: steps in %@" = "%@: steps in %@";
 "%@: Google Cloud project %@ → %@" = "%@: Google Cloud project %@ → %@";
 "Review rounds: %@ → %@" = "Review rounds: %@ → %@";
+"Review time limit: %@ → %@ min" = "Review time limit: %@ → %@ min";
 "Review language: %@ → %@" = "Review language: %@ → %@";
 "No review from a required reviewer: %@" = "No review from a required reviewer: %@";
 "if it hits a limit" = "if it hits a limit";
@@ -200,6 +201,8 @@
 "Review rounds per commit: %d" = "Review rounds per commit: %d";
 "Review language" = "Review language";
 "A round is one run of the whole chain; the remarks of the last one are fixed without another review. The number is shared by all reviewers; a project can set its own in .revolver.json." = "A round is one run of the whole chain; the remarks of the last one are fixed without another review. The number is shared by all reviewers; a project can set its own in .revolver.json.";
+"Review time limit: %d min" = "Review time limit: %d min";
+"For codex and claude. A review that runs longer is stopped and handed to a fallback that runs if it gives no review." = "For codex and claude. A review that runs longer is stopped and handed to a fallback that runs if it gives no review.";
 "No review from a required reviewer:" = "No review from a required reviewer:";
 "Apply these changes?" = "Apply these changes?";
 "Show review limits in the popover" = "Show review limits in the popover";

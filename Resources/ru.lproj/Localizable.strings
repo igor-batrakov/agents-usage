@@ -180,6 +180,7 @@
 "%@: steps in %@" = "%@: подменяет, %@";
 "%@: Google Cloud project %@ → %@" = "%@: проект Google Cloud %@ → %@";
 "Review rounds: %@ → %@" = "Прогонов ревью: %@ → %@";
+"Review time limit: %@ → %@ min" = "Потолок времени ревью: %@ → %@ мин";
 "Review language: %@ → %@" = "Язык ревью: %@ → %@";
 "No review from a required reviewer: %@" = "Нет ревью от обязательного: %@";
 "if it hits a limit" = "если лимит";
@@ -200,6 +201,8 @@
 "Review rounds per commit: %d" = "Прогонов ревью на коммит: %d";
 "Review language" = "Язык ревью";
 "A round is one run of the whole chain; the remarks of the last one are fixed without another review. The number is shared by all reviewers; a project can set its own in .revolver.json." = "Прогон — один запуск всей цепочки; замечания последнего исправляются без нового ревью. Число общее для всех ревьюеров, своё для проекта задаётся в .revolver.json.";
+"Review time limit: %d min" = "Потолок времени ревью: %d мин";
+"For codex and claude. A review that runs longer is stopped and handed to a fallback that runs if it gives no review." = "Для codex и claude. Ревью, которое идёт дольше, останавливается и отдаётся запасному «если не ответил».";
 "No review from a required reviewer:" = "Нет ревью от обязательного:";
 "Apply these changes?" = "Применить эти изменения?";
 "Show review limits in the popover" = "Показывать лимиты ревью в поповере";

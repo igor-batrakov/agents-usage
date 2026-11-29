@@ -34,6 +34,8 @@ work=$(mktemp -d)
 new=""
 locked=""
 trap 'rm -rf "$work"; if [ -n "$new" ]; then rm -rf "$new"; fi; if [ -n "$locked" ]; then rm -f "$lock"; fi' EXIT
+# bash runs no EXIT trap when a signal kills it: Ctrl-C or SIGTERM leaves through exit, so the copy is removed.
+trap 'exit 1' INT TERM HUP
 
 echo "Downloading Agents Usage ($VERSION)…"
 # A stalled download gives up (under 1 KB/s for 30 s) instead of hanging: the in-app updater waits for this script.
@@ -51,14 +53,10 @@ ditto -x -k "$work/Agents-Usage.zip" "$work"
 [ -d "$work/$APP" ] || fail "the archive has no $APP"
 
 mkdir -p "$DEST"
-# Copy next to the old app first (same volume, a folder of this run only), while the old one still runs:
-# a folder we cannot write to or a failed copy stops here, with the installed app untouched and running.
-new=$(mktemp -d "$DEST/.agents-usage-install.XXXXXX") || fail "cannot write to $DEST"
-ditto "$work/$APP" "$new/$APP" || fail "could not copy the app to $DEST"
-
-# One install at a time replaces the app: otherwise a second one's `mv` could land inside the bundle the first
-# one just put there. shlock takes over a lock whose process is gone; a lock file that vanished between two
-# tries was just released, so it is tried again. Only where shlock never gets a lock file down (no hard links on
+# One install at a time copies and replaces the app: otherwise a second one's `mv` could land inside the bundle
+# the first one just put there, or an older release copied earlier could replace a newer one. shlock takes over
+# a lock whose process is gone; a lock file that vanished between two tries was just released, so it is tried
+# again. Only where shlock never gets a lock file down (no hard links on
 # the volume, e.g. exFAT) does the install go on without one.
 lock="$DEST/.agents-usage-install.lock"
 missing=0
@@ -68,10 +66,19 @@ for _ in $(seq 120); do
     [ "$missing" -lt 3 ] || break
     sleep 0.5
 done
-if [ -z "$locked" ] && [ -e "$lock" ]; then
+# Without a lock only when the lock file never showed up (and is not there now); a lock released during the last
+# wait is not that.
+if [ -z "$locked" ] && { [ "$missing" -lt 3 ] || [ -e "$lock" ]; }; then
     fail "another install into $DEST is still running; if there is none, delete $lock and try again"
 fi
 
+# Copy next to the old app first (same volume, a folder of this run only), while the old one still runs:
+# a folder we cannot write to or a failed copy stops here, with the installed app untouched and running.
+new=$(mktemp -d "$DEST/.agents-usage-install.XXXXXX") || fail "cannot write to $DEST"
+ditto "$work/$APP" "$new/$APP" || fail "could not copy the app to $DEST"
+
+# From here to the end the old app is removed and the new one moved in: a signal must not stop it in between.
+trap '' INT TERM HUP
 # A running copy keeps the old binary; quit it before replacing. -a: when the app's updater runs this
 # script, the app is its ancestor, and pkill skips ancestors by default.
 pkill -a -x UsageWidget 2>/dev/null && sleep 1 || true
