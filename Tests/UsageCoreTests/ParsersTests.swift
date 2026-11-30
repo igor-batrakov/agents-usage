@@ -25,6 +25,55 @@ private let wk: TimeInterval? = 7 * 86400
         #expect(r.plan == "Max 5x")
     }
 
+    @Test func freeResetsGroupedByKindWithOwnExpiry() throws {
+        let r = try Parsers.claude(fixture("claude_usage_resets"), plan: nil)
+        let date = { ISO8601DateFormatter().date(from: $0) }
+        // As on claude.ai/settings/usage: a full reset until Dec 10 and two Fable ones until Mar 9.
+        #expect(r.freeResets == [FreeResets(kind: .full, count: 1, nextExpiry: date("2026-12-10T22:00:00Z")),
+                                 FreeResets(kind: .fable, count: 2, nextExpiry: date("2027-03-09T07:59:00Z"))])
+        #expect(try Parsers.claude(fixture("claude_usage"), plan: nil).freeResets.isEmpty)
+    }
+
+    @Test func pausedUsedOrIneligibleResetsAreSkipped() throws {
+        func resets(_ status: String) throws -> [FreeResets] {
+            let json = #"{"five_hour":{"utilization":1,"resets_at":null},"cedar_ember":"# + status + "}"
+            return try Parsers.claude(Data(json.utf8), plan: nil).freeResets
+        }
+        #expect(try resets(#"{"eligible":false,"ineligible_reason":"surface","grants":[]}"#).isEmpty)
+        #expect(try resets(#"{"eligible":true,"grants":[{"resets_left":0,"ends_at":"2026-12-10T22:00:00+00:00"},"#
+                           + #"{"resets_left":2,"paused":true,"ends_at":"2026-12-01T00:00:00+00:00"}]}"#).isEmpty)
+        #expect(try resets(#"{"eligible":true,"grants":[{"resets_left":0,"type":"full","ends_at":"2026-12-01T00:00:00+00:00"},"#
+                           + #"{"resets_left":2,"type":"full","ends_at":"2027-03-09T07:59:00+00:00"}]}"#)
+                == [FreeResets(kind: .full, count: 2, nextExpiry: ISO8601DateFormatter().date(from: "2027-03-09T07:59:00Z"))])
+        #expect(try resets(#"{"eligible":true,"grants":[{"resets_left":9223372036854775807,"type":"full"},"#
+                           + #"{"resets_left":1e300,"type":"full"}]}"#)
+                == [FreeResets(kind: .full, count: 2000, nextExpiry: nil)])
+    }
+
+    @Test func resetKindFollowsClaudeCode() {
+        func kind(_ grant: [String: Any]) -> FreeResets.Kind { Parsers.claudeResetKind(grant) }
+        #expect(kind(["gives_back_weekly": true, "type": "full"]) == .fable)
+        #expect(kind(["type": "weekly"]) == .weekly)
+        #expect(kind(["clears": ["five_hour"]]) == .session)
+        #expect(kind(["clears": ["seven_day"]]) == .weekly)
+        #expect(kind(["clears": ["five_hour", "seven_day"]]) == .full)
+        #expect(kind(["type": "new_kind"]) == .any)
+        #expect(kind(["clears": ["new_limit"]]) == .any)
+    }
+
+    @Test func cliVersionFromInstalledPath() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("claude-test-\(UUID().uuidString)")
+        let versions = dir.appendingPathComponent("versions")
+        try FileManager.default.createDirectory(at: versions, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let binary = versions.appendingPathComponent("2.3.4")
+        FileManager.default.createFile(atPath: binary.path, contents: Data(), attributes: [.posixPermissions: 0o755])
+        let link = dir.appendingPathComponent("claude")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: binary)
+        #expect(ClaudeSource.cliVersion(candidates: [link.path]) == "2.3.4")
+        #expect(ClaudeSource.cliVersion(candidates: [dir.appendingPathComponent("none").path]) == "2.1.332")
+    }
+
     @Test func fallsBackToNamedWindows() throws {
         let json = #"{"five_hour":{"utilization":12.5,"resets_at":"2026-10-18T14:20:00.394710+00:00"},"seven_day":null}"#
         let r = try Parsers.claude(Data(json.utf8), plan: nil)
@@ -58,7 +107,7 @@ private let wk: TimeInterval? = 7 * 86400
 
     @Test func freeResetsCountAndNearestExpiry() throws {
         let r = try Parsers.codex(fixture("codex_ratelimits"))
-        #expect(r.freeResets == FreeResets(count: 3, nextExpiry: Date(timeIntervalSince1970: 1792703236)))
+        #expect(r.freeResets == [FreeResets(count: 3, nextExpiry: Date(timeIntervalSince1970: 1792703236))])
     }
 
     @Test func noAvailableFreeResetsIsNil() throws {
@@ -66,7 +115,7 @@ private let wk: TimeInterval? = 7 * 86400
         {"result":{"rateLimits":{"limitId":"codex","primary":{"usedPercent":1,"windowDurationMins":300,"resetsAt":1}},
          "rateLimitResetCredits":{"credits":[{"status":"used","expiresAt":5}]}}}
         """#
-        #expect(try Parsers.codex(Data(json.utf8)).freeResets == nil)
+        #expect(try Parsers.codex(Data(json.utf8)).freeResets.isEmpty)
     }
 
     @Test func extraLimitGetsPrefix() throws {
@@ -152,6 +201,8 @@ private let wk: TimeInterval? = 7 * 86400
         #expect(Format.resetIn(now.addingTimeInterval(3 * 86400 + 4 * 3600), now: now) == "in 3d 4h")
         #expect(Format.resetIn(now.addingTimeInterval(72 * 60), now: now) == "in 1h 12m")
         #expect(Format.resetIn(now.addingTimeInterval(4 * 60 + 1), now: now) == "in 5m")
+        #expect(Format.resetIn(now.addingTimeInterval(8 * 86400 + 21 * 3600), now: now, days: true) == "in 8d")
+        #expect(Format.resetIn(now.addingTimeInterval(72 * 60), now: now, days: true) == "in 1h 12m")
         #expect(Format.resetIn(now.addingTimeInterval(10), now: now) == "in 1m")
         #expect(Format.resetIn(now.addingTimeInterval(-5), now: now) == "reset")
         #expect(Format.percent(0.0074) == "1%")

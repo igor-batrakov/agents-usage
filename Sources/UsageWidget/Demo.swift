@@ -105,12 +105,13 @@ private struct DemoSource: UsageSource {
                 w("claude-session", L("5 hours"), nil, 0.38, 2.2, h5, short: true),
                 w("claude-weekly_all", L("Week"), nil, 0.43, 83, week),
                 w("claude-weekly_scoped-Opus", L("Week") + " · Opus", nil, 0.12, 83, week),
-            ], plan: "Max 5x")
+            ], plan: "Max 5x", freeResets: [FreeResets(kind: .full, count: 1, nextExpiry: at(212)),
+                                            FreeResets(kind: .fable, count: 2, nextExpiry: at(2400))])
         case .codex:
             return UsageReport(windows: [
                 w("codex-5h", L("5 hours"), nil, 0.74, 1.4, h5, short: true),
                 w("codex-week", L("Week"), nil, 0.47, 98, week),
-            ], plan: "Plus", freeResets: FreeResets(count: 2, nextExpiry: at(74)))
+            ], plan: "Plus", freeResets: [FreeResets(count: 2, nextExpiry: at(74))])
         case .agy:
             let gemini = "Gemini", other = L("Claude and GPT")
             return UsageReport(windows: [

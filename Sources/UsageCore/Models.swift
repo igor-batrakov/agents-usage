@@ -236,12 +236,20 @@ public struct LimitWindow: Sendable, Equatable, Identifiable {
     }
 }
 
-/// Free limit resets (Codex "Full reset"): how many are available and when the nearest one expires.
+/// Free limit resets (Codex and Claude "Full reset", Claude model resets): how many are available and when
+/// the nearest one expires.
 public struct FreeResets: Sendable, Equatable {
+    /// What a reset refills, the way Claude Code tells its grants apart; Codex has one kind (`any`).
+    public enum Kind: Sendable, Hashable {
+        case any, full, fable, weekly, session
+    }
+
+    public let kind: Kind
     public let count: Int
     public let nextExpiry: Date?
 
-    public init(count: Int, nextExpiry: Date?) {
+    public init(kind: Kind = .any, count: Int, nextExpiry: Date?) {
+        self.kind = kind
         self.count = count
         self.nextExpiry = nextExpiry
     }
@@ -267,10 +275,11 @@ public struct Balance: Sendable, Equatable, Identifiable {
 public struct UsageReport: Sendable, Equatable {
     public let windows: [LimitWindow]
     public let plan: String?
-    public let freeResets: FreeResets?
+    /// One entry per kind, each with its own count and expiry.
+    public let freeResets: [FreeResets]
     public let balances: [Balance]
 
-    public init(windows: [LimitWindow], plan: String?, freeResets: FreeResets? = nil, balances: [Balance] = []) {
+    public init(windows: [LimitWindow], plan: String?, freeResets: [FreeResets] = [], balances: [Balance] = []) {
         self.windows = windows
         self.plan = plan
         self.freeResets = freeResets

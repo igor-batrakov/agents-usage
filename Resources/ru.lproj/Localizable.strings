@@ -1,9 +1,9 @@
 /* Sources/UsageCore/Format.swift */
 "reset" = "сброшен";
+"in %@" = "через %@";
 "%dd" = "%d д";
 "%dh" = "%d ч";
 "%dm" = "%d м";
-"in %@" = "через %@";
 "just now" = "только что";
 "%d min ago" = "%d мин назад";
 "%d h ago" = "%d ч назад";
@@ -343,8 +343,13 @@
 "all windows are hidden" = "все окна скрыты";
 "loading…" = "загрузка…";
 "Open the usage page: %@" = "Открыть страницу лимитов: %@";
-"Free resets: %d" = "Бесплатные сбросы: %d";
 "expires %@" = "сгорит %@";
+"until %@" = "до %@";
 "The next one expires %@" = "Ближайший сгорит %@";
 "Use a reset on the usage page" = "Активировать сброс — на странице лимитов";
+"Free resets: %d" = "Бесплатные сбросы: %d";
+"Full resets: %d" = "Полные сбросы: %d";
+"Fable resets: %d" = "Сбросы Fable: %d";
+"Weekly resets: %d" = "Сбросы недели: %d";
+"5-hour resets: %d" = "Сбросы 5 часов: %d";
 "%@ of the window has passed, %@ used" = "Прошло %@ окна, израсходовано %@";

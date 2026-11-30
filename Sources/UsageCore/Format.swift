@@ -2,12 +2,15 @@ import Foundation
 
 public enum Format {
     /// "in 3d 4h", "in 1h 12m", "in 5m"; in the past, "reset". Translated through `L()`.
-    public static func resetIn(_ date: Date, now: Date) -> String {
+    /// `days`: whole days only once a day or more is left ("in 8d" for 8d 21h, rounded down so an expiry
+    /// never looks later than it is), for far-off dates.
+    public static func resetIn(_ date: Date, now: Date, days: Bool = false) -> String {
         let seconds = date.timeIntervalSince(now)
         guard seconds > 0 else { return L("reset") }
         // Round up: "in 1m" right until the reset, never "in 0m".
         let total = Int((seconds / 60).rounded(.up))
         let d = total / 1440, h = (total % 1440) / 60, m = total % 60
+        if days, d > 0 { return L("in %@", L("%dd", d)) }
         let parts = d > 0 ? [L("%dd", d)] + (h > 0 ? [L("%dh", h)] : [])
             : h > 0 ? [L("%dh", h)] + (m > 0 ? [L("%dm", m)] : [])
             : [L("%dm", m)]
@@ -26,6 +29,11 @@ public enum Format {
     public static func date(_ date: Date, date dateStyle: Date.FormatStyle.DateStyle = .abbreviated,
                             time: Date.FormatStyle.TimeStyle = .shortened) -> String {
         date.formatted(Date.FormatStyle(date: dateStyle, time: time, locale: Locale(identifier: Localization.shared.code)))
+    }
+
+    /// "Dec 4", "4 дек.": a date within the year, in the language chosen in the app.
+    public static func dayMonth(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle(locale: Locale(identifier: Localization.shared.code)).day().month(.abbreviated))
     }
 
     public static func percent(_ used: Double) -> String {

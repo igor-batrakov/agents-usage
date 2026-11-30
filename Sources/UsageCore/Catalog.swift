@@ -21,7 +21,7 @@ public enum Catalog {
     public static func isInstalled(_ kind: Provider) -> Bool {
         switch kind {
         case .claude:
-            ProcessRunner.locate(["~/.local/bin/claude", "/opt/homebrew/bin/claude", "/usr/local/bin/claude"]) != nil
+            ProcessRunner.locate(ClaudeSource.candidates) != nil
                 || FileManager.default.fileExists(atPath: ("~/.claude" as NSString).expandingTildeInPath)
         case .codex: ProcessRunner.locate(CodexSource.candidates) != nil
         case .agy: ProcessRunner.locate(AgySource.candidates) != nil

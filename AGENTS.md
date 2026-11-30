@@ -52,7 +52,7 @@ spending: usage percentage and reset time for each window, amounts as a balance 
 
 | Service | Source |
 |---|---|
-| Claude | Keychain `Claude Code-credentials` (with `CLAUDE_CONFIG_DIR`: `…-<sha256(NFC path)[0:8]>`, as in Claude Code 2.1.x) via `/usr/bin/security` → `GET api.anthropic.com/api/oauth/usage` (`anthropic-beta: oauth-2025-04-20`). The `limits` array, falling back to `five_hour`/`seven_day` |
+| Claude | Keychain `Claude Code-credentials` (with `CLAUDE_CONFIG_DIR`: `…-<sha256(NFC path)[0:8]>`, as in Claude Code 2.1.x) via `/usr/bin/security` → `GET api.anthropic.com/api/oauth/usage` (`anthropic-beta: oauth-2025-04-20`). The `limits` array, falling back to `five_hour`/`seven_day`. `?cedar_ember=1&skip_spend=1` adds `cedar_ember.grants` (free resets, grouped by kind as Claude Code does: `gives_back_weekly` is a Fable reset, else `type`, else `clears`; per kind `resets_left` of grants not `paused` and the nearest `ends_at`); the server gives them only to Claude Code of a recent version, so the request sends `User-Agent: claude-cli/<version> (external, cli)` with the version taken from the installed `claude` path |
 | Codex | `codex app-server` (stdio JSON-RPC, `CODEX_HOME` for a second account): `initialize`, `initialized`, `account/rateLimits/read` |
 | agy | `agy -p /usage --output-format json` → `command.data.groups[].buckets[]` (`remaining_fraction`) |
 | Copilot | `gh auth token` → `GET api.github.com/copilot_internal/user` (`Authorization: token …` + editor headers) → `quota_snapshots.*.percent_remaining`, reset `quota_reset_date_utc`; unlimited ones and those with `entitlement` 0 are skipped |
@@ -91,7 +91,7 @@ spending: usage percentage and reset time for each window, amounts as a balance 
 10. **Window ids are stable** across polls (`LimitWindow.id`): hidden windows, the icon window and notification
     state are stored by them.
 11. **At most one notification per window**, and only with permission granted (otherwise the system accepts it
-    silently and the window counts as warned). The app only shows free Codex resets, it never spends them.
+    silently and the window counts as warned). The app only shows free Codex and Claude resets, it never spends them.
 12. **Low-power polling** skips only scheduled polls (the timer, the one-off poll at reset while the screen is dark);
     manual ↻ (⌘R) and "Check" always work. Opening the popover does not poll the services. The timer is one-shot
     and counts from the last full poll, whatever started it.
