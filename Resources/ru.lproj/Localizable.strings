@@ -343,8 +343,8 @@
 "all windows are hidden" = "все окна скрыты";
 "loading…" = "загрузка…";
 "Open the usage page: %@" = "Открыть страницу лимитов: %@";
-"until %@" = "до %@";
 "expires %@" = "сгорит %@";
+"until %@" = "до %@";
 "The next one expires %@" = "Ближайший сгорит %@";
 "Use a reset on the usage page" = "Активировать сброс — на странице лимитов";
 "Free resets: %d" = "Бесплатные сбросы: %d";

@@ -343,8 +343,8 @@
 "all windows are hidden" = "all windows are hidden";
 "loading…" = "loading…";
 "Open the usage page: %@" = "Open the usage page: %@";
-"until %@" = "until %@";
 "expires %@" = "expires %@";
+"until %@" = "until %@";
 "The next one expires %@" = "The next one expires %@";
 "Use a reset on the usage page" = "Use a reset on the usage page";
 "Free resets: %d" = "Free resets: %d";
