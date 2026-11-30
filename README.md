@@ -128,7 +128,7 @@ the release page instead. Settings → About has a manual check and a switch to 
 ## Settings
 
 <p align="center">
-  <img src="docs/images/settings-en.png" width="660" alt="Settings: services list with an API key field">
+  <img src="docs/images/settings-en.png" width="660" alt="Settings: services list and the Google Cloud billing export">
 </p>
 
 - **General.** Refresh interval (1, 5, 15 or 30 minutes), energy saver, notification threshold, menu bar style,
