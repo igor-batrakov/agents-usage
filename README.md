@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/popover-en.png" width="420" alt="Agents Usage popover with Claude Code, Codex, Antigravity, Copilot, Cursor and OpenRouter limits">
+  <img src="docs/images/popover-en.png" width="420" alt="Agents Usage popover with Claude Code, Codex, Antigravity, Copilot, Cursor, OpenRouter and Google Cloud limits">
 </p>
 
 If you code with several AI agents, each one keeps its limits in its own place: `/usage` in Claude Code,
@@ -39,6 +39,9 @@ curl -fsSL https://raw.githubusercontent.com/igor-batrakov/agents-usage/main/ins
   most loaded window of that service. You can switch to plain percentages or show only the worst one.
 - **Popover** (click the icon or press ⌃⌥L). Every window with its percentage and the time until it resets.
   The service name opens its usage page.
+- **Free limit resets** for Claude Code (full and Fable ones, each on its own line) and Codex: how many
+  are left and when the nearest one expires. A click opens the usage page where you use one; the app never
+  spends them itself.
 - **Pace marker.** A tick on each bar shows how much of the window has already passed. If the fill is past
   the tick, you will run out before the reset.
 - **Notifications** when a window reaches your threshold (90% by default) and when that window resets.
