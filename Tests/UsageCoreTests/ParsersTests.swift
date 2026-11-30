@@ -44,6 +44,8 @@ private let wk: TimeInterval? = 7 * 86400
         #expect(try resets(#"{"eligible":true,"grants":[{"resets_left":0,"ends_at":"2026-12-01T00:00:00+00:00"},"#
                            + #"{"resets_left":2,"ends_at":"2027-03-09T07:59:00+00:00"}]}"#)
                 == FreeResets(count: 2, nextExpiry: ISO8601DateFormatter().date(from: "2027-03-09T07:59:00Z")))
+        #expect(try resets(#"{"eligible":true,"grants":[{"resets_left":9223372036854775807},{"resets_left":1e300}]}"#)
+                == FreeResets(count: 2000, nextExpiry: nil))
     }
 
     @Test func cliVersionFromInstalledPath() throws {

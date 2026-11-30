@@ -58,7 +58,8 @@ public enum Parsers {
         let grants = (status["grants"] as? [[String: Any]] ?? []).filter {
             (number($0["resets_left"]) ?? 0) > 0 && $0["paused"] as? Bool != true
         }
-        let count = grants.reduce(0) { $0 + Int(number($1["resets_left"]) ?? 0) }
+        // Capped before Int(): a huge value from the server would trap and take every source down with it.
+        let count = grants.reduce(0) { $0 + Int(min(number($1["resets_left"]) ?? 0, 1000)) }
         guard count > 0 else { return nil }
         return FreeResets(count: count, nextExpiry: grants.compactMap { isoDate($0["ends_at"]) }.min())
     }
