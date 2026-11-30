@@ -78,7 +78,8 @@ public enum Parsers {
         case "session": return .session
         default:
             // As Claude Code does, except that a grant clearing nothing known stays a generic reset.
-            let clears = grant["clears"] as? [String] ?? []
+            let known: Set = ["five_hour", "seven_day", "seven_day_overage_included", "seven_day_opus", "seven_day_sonnet"]
+            let clears = (grant["clears"] as? [String] ?? []).filter(known.contains)
             guard !clears.isEmpty else { return .any }
             let session = clears.contains("five_hour"), other = clears.contains { $0 != "five_hour" }
             return session && !other ? .session : other && !session ? .weekly : .full
