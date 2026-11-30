@@ -89,7 +89,7 @@ private struct AccountSection: View {
                     }
                     .opacity(snapshot.error != nil ? 0.5 : 1)
                 }
-                if let resets = snapshot.report?.freeResets { freeResets(resets) }
+                ForEach(snapshot.report?.freeResets ?? [], id: \.kind) { freeResets($0) }
             } else if snapshot.error == nil {
                 Text(L("loading…")).font(.caption).foregroundStyle(.secondary)
             }
@@ -142,10 +142,13 @@ private struct AccountSection: View {
     @ViewBuilder private func freeResets(_ resets: FreeResets) -> some View {
         let expiry = resets.nextExpiry.flatMap { $0 > now ? $0 : nil }
         let label = HStack(spacing: 4) {
-            Label(L("Free resets: %d", resets.count), systemImage: "arrow.counterclockwise.circle")
+            // The title wins the width in the narrow panel; the expiry gives way.
+            Label(resetsTitle(resets), systemImage: "arrow.counterclockwise.circle").layoutPriority(1)
             Spacer(minLength: 4)
             if let expiry {
-                Text(L("expires %@", Format.resetIn(expiry, now: now)))
+                // The narrow panel has no room for "expires in 8d": the date is shorter ("until Dec 4").
+                Text(compact ? L("until %@", Format.dayMonth(expiry))
+                             : L("expires %@", Format.resetIn(expiry, now: now, days: true)))
                     .help(L("The next one expires %@", Format.date(expiry)))
             }
         }
@@ -159,6 +162,16 @@ private struct AccountSection: View {
                 .pointerStyle(.link)
         } else {
             label
+        }
+    }
+
+    private func resetsTitle(_ resets: FreeResets) -> String {
+        switch resets.kind {
+        case .any: L("Free resets: %d", resets.count)
+        case .full: L("Full resets: %d", resets.count)
+        case .fable: L("Fable resets: %d", resets.count)
+        case .weekly: L("Weekly resets: %d", resets.count)
+        case .session: L("5-hour resets: %d", resets.count)
         }
     }
 

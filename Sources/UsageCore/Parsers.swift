@@ -50,18 +50,37 @@ public enum Parsers {
         return UsageReport(windows: windows, plan: plan, freeResets: claudeFreeResets(root))
     }
 
-    /// `cedar_ember` (asked for with `?cedar_ember=1`): free limit resets as grants, a full one and model ones
-    /// (Fable). Counted as Claude Code does: grants with resets left that are not paused. Not eligible,
-    /// or none left, gives nil.
-    static func claudeFreeResets(_ root: [String: Any]) -> FreeResets? {
-        guard let status = root["cedar_ember"] as? [String: Any], status["eligible"] as? Bool == true else { return nil }
-        let grants = (status["grants"] as? [[String: Any]] ?? []).filter {
-            (number($0["resets_left"]) ?? 0) > 0 && $0["paused"] as? Bool != true
+    /// `cedar_ember` (asked for with `?cedar_ember=1`): free limit resets as grants. Grouped by kind the way
+    /// Claude Code does it: a grant that gives back what Fable used on the week is a Fable reset, otherwise
+    /// its `type`, otherwise what it `clears`. Per kind: resets left of grants that are not paused, and the
+    /// nearest `ends_at`. Not eligible, or none left, gives no entries.
+    static func claudeFreeResets(_ root: [String: Any]) -> [FreeResets] {
+        guard let status = root["cedar_ember"] as? [String: Any], status["eligible"] as? Bool == true else { return [] }
+        var byKind: [FreeResets.Kind: (count: Int, expiry: Date?)] = [:]
+        for grant in status["grants"] as? [[String: Any]] ?? [] where grant["paused"] as? Bool != true {
+            // Capped before Int(): a huge value from the server would trap and take every source down with it.
+            let left = Int(min(max(number(grant["resets_left"]) ?? 0, 0), 1000))
+            guard left > 0 else { continue }
+            let kind = claudeResetKind(grant)
+            let expiry = isoDate(grant["ends_at"])
+            let current = byKind[kind] ?? (0, nil)
+            byKind[kind] = (current.count + left, [current.expiry, expiry].compactMap { $0 }.min())
         }
-        // Capped before Int(): a huge value from the server would trap and take every source down with it.
-        let count = grants.reduce(0) { $0 + Int(min(number($1["resets_left"]) ?? 0, 1000)) }
-        guard count > 0 else { return nil }
-        return FreeResets(count: count, nextExpiry: grants.compactMap { isoDate($0["ends_at"]) }.min())
+        let order: [FreeResets.Kind] = [.full, .fable, .weekly, .session]
+        return order.compactMap { kind in byKind[kind].map { FreeResets(kind: kind, count: $0.count, nextExpiry: $0.expiry) } }
+    }
+
+    static func claudeResetKind(_ grant: [String: Any]) -> FreeResets.Kind {
+        if grant["gives_back_weekly"] as? Bool == true { return .fable }
+        switch grant["type"] as? String {
+        case "full": return .full
+        case "weekly": return .weekly
+        case "session": return .session
+        default:
+            let clears = grant["clears"] as? [String] ?? []
+            let session = clears.contains("five_hour"), other = clears.contains { $0 != "five_hour" }
+            return session && !other ? .session : other && !session ? .weekly : .full
+        }
     }
 
     /// «max» + «default_claude_max_5x» → «Max 5x».
@@ -111,7 +130,7 @@ public enum Parsers {
             }
         }
         guard !windows.isEmpty else { throw UsageError.message(L("no limit windows in the response")) }
-        return UsageReport(windows: windows, plan: plan, freeResets: codexFreeResets(result))
+        return UsageReport(windows: windows, plan: plan, freeResets: codexFreeResets(result).map { [$0] } ?? [])
     }
 
     /// `rateLimitResetCredits`: free full resets. Only available ones count; none at all gives nil.

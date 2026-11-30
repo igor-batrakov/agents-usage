@@ -1,9 +1,9 @@
 /* Sources/UsageCore/Format.swift */
 "reset" = "reset";
+"in %@" = "in %@";
 "%dd" = "%dd";
 "%dh" = "%dh";
 "%dm" = "%dm";
-"in %@" = "in %@";
 "just now" = "just now";
 "%d min ago" = "%d min ago";
 "%d h ago" = "%d h ago";
@@ -343,8 +343,13 @@
 "all windows are hidden" = "all windows are hidden";
 "loading…" = "loading…";
 "Open the usage page: %@" = "Open the usage page: %@";
-"Free resets: %d" = "Free resets: %d";
+"until %@" = "until %@";
 "expires %@" = "expires %@";
 "The next one expires %@" = "The next one expires %@";
 "Use a reset on the usage page" = "Use a reset on the usage page";
+"Free resets: %d" = "Free resets: %d";
+"Full resets: %d" = "Full resets: %d";
+"Fable resets: %d" = "Fable resets: %d";
+"Weekly resets: %d" = "Weekly resets: %d";
+"5-hour resets: %d" = "5-hour resets: %d";
 "%@ of the window has passed, %@ used" = "%@ of the window has passed, %@ used";
