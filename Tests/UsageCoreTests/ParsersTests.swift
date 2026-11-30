@@ -57,6 +57,7 @@ private let wk: TimeInterval? = 7 * 86400
         #expect(kind(["clears": ["five_hour"]]) == .session)
         #expect(kind(["clears": ["seven_day"]]) == .weekly)
         #expect(kind(["clears": ["five_hour", "seven_day"]]) == .full)
+        #expect(kind(["type": "new_kind"]) == .any)
     }
 
     @Test func cliVersionFromInstalledPath() throws {

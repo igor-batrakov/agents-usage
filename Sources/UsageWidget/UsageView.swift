@@ -146,9 +146,11 @@ private struct AccountSection: View {
             Label(resetsTitle(resets), systemImage: "arrow.counterclockwise.circle").layoutPriority(1)
             Spacer(minLength: 4)
             if let expiry {
-                // The narrow panel has no room for "expires in 8d": the date is shorter ("until Dec 4").
-                Text(compact ? L("until %@", Format.dayMonth(expiry))
-                             : L("expires %@", Format.resetIn(expiry, now: now, days: true)))
+                // The narrow panel has no room for "expires in 8d": the date is shorter ("until Dec 4"), and
+                // within the last day a bare countdown, since a click-through panel shows no tooltip.
+                Text(!compact ? L("expires %@", Format.resetIn(expiry, now: now, days: true))
+                     : expiry.timeIntervalSince(now) < 86400 ? Format.resetIn(expiry, now: now)
+                     : L("until %@", Format.dayMonth(expiry)))
                     .help(L("The next one expires %@", Format.date(expiry)))
             }
         }

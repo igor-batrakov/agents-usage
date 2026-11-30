@@ -66,7 +66,7 @@ public enum Parsers {
             let current = byKind[kind] ?? (0, nil)
             byKind[kind] = (current.count + left, [current.expiry, expiry].compactMap { $0 }.min())
         }
-        let order: [FreeResets.Kind] = [.full, .fable, .weekly, .session]
+        let order: [FreeResets.Kind] = [.full, .fable, .weekly, .session, .any]
         return order.compactMap { kind in byKind[kind].map { FreeResets(kind: kind, count: $0.count, nextExpiry: $0.expiry) } }
     }
 
@@ -77,7 +77,9 @@ public enum Parsers {
         case "weekly": return .weekly
         case "session": return .session
         default:
+            // As Claude Code does, except that a grant clearing nothing known stays a generic reset.
             let clears = grant["clears"] as? [String] ?? []
+            guard !clears.isEmpty else { return .any }
             let session = clears.contains("five_hour"), other = clears.contains { $0 != "five_hour" }
             return session && !other ? .session : other && !session ? .weekly : .full
         }
