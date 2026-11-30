@@ -71,7 +71,7 @@ How it was built:
   the reset. Evaluated only with permission granted: without it the system silently accepts a notification, and the
   window would count as warned.
 - Codex resets: `UsageReport.freeResets` (available `credits`, nearest `expiresAt`); the app never spends them.
-  Claude resets the same way, from `cedar_ember.grants` (full and model resets summed).
+  Claude resets from `cedar_ember.grants`, one line per kind (full, Fable) with its own count and expiry.
 - Low-power polling: `PollPolicy.timerShouldPoll` through `UsageStore.timerGate`; lock via
   `CGSessionCopyCurrentDictionary`, display sleep via `CGDisplayIsAsleep`, battery via
   `IOPSGetProvidingPowerSourceType`, all checked at tick time. After sleep and unlock, one catch-up poll for all
