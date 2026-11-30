@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/popover-ru.png" width="420" alt="Поповер Agents Usage: лимиты Claude Code, Codex, Antigravity, Copilot, Cursor и OpenRouter">
+  <img src="docs/images/popover-ru.png" width="420" alt="Поповер Agents Usage: лимиты Claude Code, Codex, Antigravity, Copilot, Cursor, OpenRouter и Google Cloud">
 </p>
 
 Если вы работаете с несколькими ИИ-агентами, лимиты каждого живут в своём месте: `/usage` в Claude Code,
@@ -129,7 +129,7 @@ cd agents-usage
 ## Настройки
 
 <p align="center">
-  <img src="docs/images/settings-ru.png" width="660" alt="Настройки: список сервисов и поле API-ключа">
+  <img src="docs/images/settings-ru.png" width="660" alt="Настройки: список сервисов и экспорт биллинга Google Cloud">
 </p>
 
 - **Общие.** Интервал обновления (1, 5, 15 или 30 минут), экономный опрос, порог уведомлений, вид иконки,

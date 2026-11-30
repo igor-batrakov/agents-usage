@@ -104,7 +104,9 @@ private struct DemoSource: UsageSource {
             return UsageReport(windows: [
                 w("claude-session", L("5 hours"), nil, 0.38, 2.2, h5, short: true),
                 w("claude-weekly_all", L("Week"), nil, 0.43, 83, week),
-                w("claude-weekly_scoped-Opus", L("Week") + " · Opus", nil, 0.12, 83, week),
+                // As the API has it now: the weekly model limit is Fable's (`weekly_scoped`), and Fable resets come
+                // with it.
+                w("claude-weekly_scoped-Fable", L("Week") + " · Fable", nil, 0.21, 83, week),
             ], plan: "Max 5x", freeResets: [FreeResets(kind: .full, count: 1, nextExpiry: at(212)),
                                             FreeResets(kind: .fable, count: 2, nextExpiry: at(2400))])
         case .codex:
