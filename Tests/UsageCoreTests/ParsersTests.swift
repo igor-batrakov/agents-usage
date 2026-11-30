@@ -25,6 +25,40 @@ private let wk: TimeInterval? = 7 * 86400
         #expect(r.plan == "Max 5x")
     }
 
+    @Test func freeResetsSumGrantsAndTakeNearestExpiry() throws {
+        let r = try Parsers.claude(fixture("claude_usage_resets"), plan: nil)
+        // A full reset (until Dec 10) and two Fable ones (until Mar 9), as on claude.ai/settings/usage.
+        #expect(r.freeResets == FreeResets(count: 3,
+                                           nextExpiry: ISO8601DateFormatter().date(from: "2026-12-10T22:00:00Z")))
+        #expect(try Parsers.claude(fixture("claude_usage"), plan: nil).freeResets == nil)
+    }
+
+    @Test func pausedUsedOrIneligibleResetsAreSkipped() throws {
+        func resets(_ status: String) throws -> FreeResets? {
+            let json = #"{"five_hour":{"utilization":1,"resets_at":null},"cedar_ember":"# + status + "}"
+            return try Parsers.claude(Data(json.utf8), plan: nil).freeResets
+        }
+        #expect(try resets(#"{"eligible":false,"ineligible_reason":"surface","grants":[]}"#) == nil)
+        #expect(try resets(#"{"eligible":true,"grants":[{"resets_left":0,"ends_at":"2026-12-10T22:00:00+00:00"},"#
+                           + #"{"resets_left":2,"paused":true,"ends_at":"2026-12-01T00:00:00+00:00"}]}"#) == nil)
+        #expect(try resets(#"{"eligible":true,"grants":[{"resets_left":0,"ends_at":"2026-12-01T00:00:00+00:00"},"#
+                           + #"{"resets_left":2,"ends_at":"2027-03-09T07:59:00+00:00"}]}"#)
+                == FreeResets(count: 2, nextExpiry: ISO8601DateFormatter().date(from: "2027-03-09T07:59:00Z")))
+    }
+
+    @Test func cliVersionFromInstalledPath() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("claude-test-\(UUID().uuidString)")
+        let versions = dir.appendingPathComponent("versions")
+        try FileManager.default.createDirectory(at: versions, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let binary = versions.appendingPathComponent("2.3.4")
+        FileManager.default.createFile(atPath: binary.path, contents: Data(), attributes: [.posixPermissions: 0o755])
+        let link = dir.appendingPathComponent("claude")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: binary)
+        #expect(ClaudeSource.cliVersion(candidates: [link.path]) == "2.3.4")
+        #expect(ClaudeSource.cliVersion(candidates: [dir.appendingPathComponent("none").path]) == "2.1.332")
+    }
+
     @Test func fallsBackToNamedWindows() throws {
         let json = #"{"five_hour":{"utilization":12.5,"resets_at":"2026-10-18T14:20:00.394710+00:00"},"seven_day":null}"#
         let r = try Parsers.claude(Data(json.utf8), plan: nil)

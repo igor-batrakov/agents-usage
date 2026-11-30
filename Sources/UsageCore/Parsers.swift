@@ -47,7 +47,20 @@ public enum Parsers {
             }
         }
         guard !windows.isEmpty else { throw UsageError.message(L("no limit windows in the response")) }
-        return UsageReport(windows: windows, plan: plan)
+        return UsageReport(windows: windows, plan: plan, freeResets: claudeFreeResets(root))
+    }
+
+    /// `cedar_ember` (asked for with `?cedar_ember=1`): free limit resets as grants, a full one and model ones
+    /// (Fable). Counted as Claude Code does: grants with resets left that are not paused. Not eligible,
+    /// or none left, gives nil.
+    static func claudeFreeResets(_ root: [String: Any]) -> FreeResets? {
+        guard let status = root["cedar_ember"] as? [String: Any], status["eligible"] as? Bool == true else { return nil }
+        let grants = (status["grants"] as? [[String: Any]] ?? []).filter {
+            (number($0["resets_left"]) ?? 0) > 0 && $0["paused"] as? Bool != true
+        }
+        let count = grants.reduce(0) { $0 + Int(number($1["resets_left"]) ?? 0) }
+        guard count > 0 else { return nil }
+        return FreeResets(count: count, nextExpiry: grants.compactMap { isoDate($0["ends_at"]) }.min())
     }
 
     /// «max» + «default_claude_max_5x» → «Max 5x».

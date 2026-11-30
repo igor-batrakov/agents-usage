@@ -54,7 +54,7 @@ curl -fsSL https://raw.githubusercontent.com/igor-batrakov/agents-usage/main/ins
 
 | Сервис | Что показывает | Откуда вход |
 |---|---|---|
-| Claude Code | 5 часов, неделя, неделя по модели | вход Claude Code в Связке ключей |
+| Claude Code | 5 часов, неделя, неделя по модели, бесплатные сбросы | вход Claude Code в Связке ключей |
 | Codex | 5 часов, неделя, бесплатные сбросы | `codex app-server` (вход держит сам Codex) |
 | Antigravity | группы моделей Gemini, Claude и GPT | CLI `agy` |
 | GitHub Copilot | месячные квоты: чат, автодополнения, премиум-запросы | GitHub CLI (`gh auth login`) |

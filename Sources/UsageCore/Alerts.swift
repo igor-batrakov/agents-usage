@@ -43,7 +43,7 @@ public enum Alerts {
                           used: used, resetsAt: window.resetsAt)
                 }
                 if var resetAt = warned, resetAt != .distantFuture {
-                    // The period changed early (a free Codex reset): that is a reset too. One minute of slack:
+                    // The period changed early (a free Codex or Claude reset): that is a reset too. One minute of slack:
                     // the reset time can drift by seconds between polls.
                     let periodChanged = window.resetsAt.map { abs($0.timeIntervalSince(resetAt)) > 60 } ?? false
                     // Same period: keep the latest reset time. Otherwise a few seconds of forward drift

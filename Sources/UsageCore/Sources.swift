@@ -21,6 +21,8 @@ public struct ClaudeSource: UsageSource {
     let configDir: String?
     public init(configDir: String? = nil) { self.configDir = expandedDir(configDir) }
 
+    static let candidates = ["~/.local/bin/claude", "/opt/homebrew/bin/claude", "/usr/local/bin/claude"]
+
     /// Keychain item name, built the way Claude Code (2.1.x) does: with CLAUDE_CONFIG_DIR set,
     /// the first 8 hex characters of sha256 of the NFC path are appended to the name.
     static func keychainService(configDir: String?) -> String {
@@ -36,6 +38,16 @@ public struct ClaudeSource: UsageSource {
         guard let configDir else { return [keychainService(configDir: nil)] }
         let names = [configDir, (configDir as NSString).standardizingPath].map { keychainService(configDir: $0) }
         return names.reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
+    }
+
+    /// Version of the installed Claude Code from its path (`~/.local/share/claude/versions/2.1.332`,
+    /// `Caskroom/claude-code/2.1.332/claude`); otherwise the one checked last.
+    static func cliVersion(candidates: [String] = candidates) -> String {
+        let fallback = "2.1.332"
+        guard let path = ProcessRunner.locate(candidates) else { return fallback }
+        let resolved = URL(fileURLWithPath: path).resolvingSymlinksInPath().pathComponents
+        return resolved.reversed().first { $0.range(of: #"^\d+\.\d+\.\d+$"#, options: .regularExpression) != nil }
+            ?? fallback
     }
 
     public func fetch() async throws -> UsageReport {
@@ -60,9 +72,12 @@ public struct ClaudeSource: UsageSource {
             throw UsageError.message(L("token expired, run claude"))
         }
 
-        let data = try await HTTP.get("https://api.anthropic.com/api/oauth/usage", headers: [
+        // `cedar_ember=1` adds the free limit resets. The server gives them only to Claude Code of a recent
+        // enough version ("surface", "cli_version"), so the request names itself the way the CLI does.
+        let data = try await HTTP.get("https://api.anthropic.com/api/oauth/usage?cedar_ember=1&skip_spend=1", headers: [
             "Authorization": "Bearer \(token)",
             "anthropic-beta": "oauth-2025-04-20",
+            "User-Agent": "claude-cli/\(Self.cliVersion()) (external, cli)",
         ], errors: [401: L("token expired, run claude")], timeout: 5)
         let plan = Parsers.claudePlan(subscription: creds["subscriptionType"] as? String,
                                       tier: creds["rateLimitTier"] as? String)

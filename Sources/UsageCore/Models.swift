@@ -236,7 +236,8 @@ public struct LimitWindow: Sendable, Equatable, Identifiable {
     }
 }
 
-/// Free limit resets (Codex "Full reset"): how many are available and when the nearest one expires.
+/// Free limit resets (Codex and Claude "Full reset", Claude model resets): how many are available and when
+/// the nearest one expires.
 public struct FreeResets: Sendable, Equatable {
     public let count: Int
     public let nextExpiry: Date?
