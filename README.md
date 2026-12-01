@@ -50,8 +50,9 @@ curl -fsSL https://raw.githubusercontent.com/igor-batrakov/agents-usage/main/ins
   corner anchoring, opacity and click-through.
 - **Several accounts.** A second Claude Code or Codex account through its config directory, several API keys
   for key-based services.
-- **Review chain.** If you run code reviews with Revolver (`revo`), a settings tab edits its chain of
-  reviewers, and the popover shows which required reviewer is on a limit and who reviews instead.
+- **Review chain.** If you run code reviews with [Revolver](https://github.com/igor-batrakov/revolver) (`revo`),
+  a settings tab edits its chain of reviewers, and the popover shows which required reviewer is on a limit and
+  who reviews instead.
 
 ## Supported services
 
