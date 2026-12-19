@@ -44,14 +44,15 @@ for windows on pace to run out, and nothing for the rest.
 **B-07. New services: GLM, MiniMax, Windsurf.** L
 One account type each, if the service has a usage source that needs no token refresh (invariant 1).
 
-**B-08. Release signing with a Developer ID.** M · waiting on: Igor
-Needs a paid Apple Developer account, Igor's decision. Then sign and notarize in `tools/release.sh`; `install.sh`
+**B-08. Release signing with a Developer ID.** M · waiting on: maintainer
+Needs a paid Apple Developer account, the maintainer's decision. Then sign and notarize in `tools/release.sh`; `install.sh`
 keeps working without quarantine.
 
 ## Not doing
 
-- Editing the review chain of a remote machine (`revo` over ssh) from the app: Igor chose a text menu in `revo`
-  on the server instead, 19.12.2026. Over ssh the app would also need `SSH_AUTH_SOCK`, which `ProcessRunner` drops.
+- Editing the review chain of a remote machine (`revo` over ssh) from the app: each machine's chain is edited by
+  `revo` on that machine (its text menu, planned in revolver), 19.12.2026. Over ssh the app would also need
+  `SSH_AUTH_SOCK`, which `ProcessRunner` drops.
 
 ## Handed off
 

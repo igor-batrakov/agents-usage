@@ -51,8 +51,8 @@ spending: usage percentage and reset time for each window, amounts as a balance 
 ## Backlog
 
 Method backlog v1, written in English (the repository is public): the header line is `Method: backlog v1`, the
-sections are Batches, P1, P2, P3, Waiting, Not doing, Handed off. Nothing private in it: no account ids, servers
-or keys.
+sections are Batches, P1, P2, P3, Waiting, Not doing, Handed off. It is written as the project's plan: no personal
+names, account ids, servers or keys.
 
 ## Data sources: undocumented, may change
 
