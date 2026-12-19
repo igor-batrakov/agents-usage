@@ -6,20 +6,7 @@ release notes in `docs/release-notes/`.
 
 ## Open ideas
 
-Not planned yet: release signing with a Developer ID, a forecast of when a window runs out, new services (GLM,
-MiniMax, Windsurf).
-
-Backlog from the audit of 20.11.2026 (the fixes went into 0.4.4):
-
-- Tests for parser branches with no coverage: `Parsers.agy` skipping `disabled`; `Parsers.openRouter` without
-  `limit_remaining` (falling back to `usage_<reset>`/`usage`) and with usage above the credits; `Parsers.kimi` with
-  `TIME_UNIT_HOUR`/`TIME_UNIT_DAY` and with `remaining` but no `used`; `CloudBillingSource` failures (401, 404, a
-  BigQuery `error.message`, a body that is not JSON); `Format.resetIn` on round boundaries (`1d 0h`, `2h 0m`).
-- Move the pure logic of `ReviewChain` (`describe`, `name(_:among:)`, `note`, `limitedReviewers`) into
-  `UsageCore`, so it is covered by tests; `Sources/UsageWidget` has none.
-- `revo stats --all --json` (revo journals, no network) on the Review chain tab, on demand: per model for 30 days,
-  reviews, failures, 429s, average time, share of reviews with no remarks.
-- API key field: Enter saves the key, and the section shows whether a key is saved (never the key itself).
+Moved to [BACKLOG.md](../BACKLOG.md) on 19.12.2026.
 
 ## Decisions
 

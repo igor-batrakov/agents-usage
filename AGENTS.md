@@ -44,9 +44,15 @@ spending: usage percentage and reset time for each window, amounts as a balance 
   a restart. The language list comes from the `*.lproj` directories found; `build.sh` fills `CFBundleLocalizations`.
   `tools/strings.py` collects the `L("…")` keys from the code and rebuilds `en.lproj` (the template for a new
   language); `LocalizationTests` checks the keys and `%@`/`%d`.
-- Decisions of the v2 stages (done) and open ideas: [docs/plan-v2.md](docs/plan-v2.md). What each release changed:
-  `docs/release-notes/`.
+- Open tasks: [BACKLOG.md](BACKLOG.md). Decisions of the v2 stages (done): [docs/plan-v2.md](docs/plan-v2.md).
+  What each release changed: `docs/release-notes/`.
 - Fixtures in `Tests/UsageCoreTests/Fixtures` are real API responses, anonymized (no tokens, no account ids).
+
+## Backlog
+
+Method backlog v1, written in English (the repository is public): the header line is `Method: backlog v1`, the
+sections are Batches, P1, P2, P3, Waiting, Not doing, Handed off. It is written as the project's plan: no personal
+names, account ids, servers or keys.
 
 ## Data sources: undocumented, may change
 
