@@ -92,6 +92,30 @@ import Testing
         #expect(withSlash.last == "Claude Code-credentials-03abf0ee")
     }
 
+    @Test func credentialsFileFollowsConfigDir() {
+        #expect(ClaudeSource.credentialsFile(configDir: nil).path == NSHomeDirectory() + "/.claude/.credentials.json")
+        #expect(ClaudeSource.credentialsFile(configDir: "/Users/test/.claude-work/").path
+                == "/Users/test/.claude-work/.credentials.json")
+    }
+
+    @Test func freshestClaudeSignInWins() {
+        func entry(_ token: String, _ expiresAt: Int?) -> Data {
+            let expiry = expiresAt.map { ",\"expiresAt\":\($0)" } ?? ""
+            return Data("{\"claudeAiOauth\":{\"accessToken\":\"\(token)\"\(expiry)}}".utf8)
+        }
+        func token(_ stored: [Data]) -> String? { ClaudeSource.freshest(stored)?.creds["accessToken"] as? String }
+
+        #expect(token([entry("keychain", 1000), entry("file", 2000)]) == "file")
+        #expect(token([entry("keychain", 2000), entry("file", 1000)]) == "keychain")
+        #expect(token([entry("keychain", 1000), entry("file", 1000)]) == "keychain")
+        #expect(token([entry("keychain", nil), entry("file", 1000)]) == "keychain")
+        // Broken entries and ones without a token do not hide a good one.
+        #expect(token([Data("{\"mcpOAuth\":{}}".utf8), Data("oops".utf8), entry("", 9000), entry("file", 1000)]) == "file")
+        let badExpiry = Data(#"{"claudeAiOauth":{"accessToken":"bad","expiresAt":"invalid"}}"#.utf8)
+        #expect(token([entry("keychain", 1000), badExpiry]) == "keychain")
+        #expect(token([]) == nil)
+    }
+
     @Test func tildeAndEmptyConfigDir() {
         #expect(expandedDir(nil) == nil)
         #expect(expandedDir("  ") == nil)
