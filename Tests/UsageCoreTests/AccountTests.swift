@@ -103,7 +103,7 @@ import Testing
             let expiry = expiresAt.map { ",\"expiresAt\":\($0)" } ?? ""
             return Data("{\"claudeAiOauth\":{\"accessToken\":\"\(token)\"\(expiry)}}".utf8)
         }
-        func token(_ stored: [Data]) -> String? { ClaudeSource.freshest(stored)?["accessToken"] as? String }
+        func token(_ stored: [Data]) -> String? { ClaudeSource.freshest(stored)?.creds["accessToken"] as? String }
 
         #expect(token([entry("keychain", 1000), entry("file", 2000)]) == "file")
         #expect(token([entry("keychain", 2000), entry("file", 1000)]) == "keychain")
@@ -111,6 +111,8 @@ import Testing
         #expect(token([entry("keychain", nil), entry("file", 1000)]) == "keychain")
         // Broken entries and ones without a token do not hide a good one.
         #expect(token([Data("{\"mcpOAuth\":{}}".utf8), Data("oops".utf8), entry("", 9000), entry("file", 1000)]) == "file")
+        let badExpiry = Data(#"{"claudeAiOauth":{"accessToken":"bad","expiresAt":"invalid"}}"#.utf8)
+        #expect(token([entry("keychain", 1000), badExpiry]) == "keychain")
         #expect(token([]) == nil)
     }
 

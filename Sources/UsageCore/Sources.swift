@@ -46,23 +46,26 @@ public struct ClaudeSource: UsageSource {
         URL(fileURLWithPath: configDir ?? NSHomeDirectory() + "/.claude").appendingPathComponent(".credentials.json")
     }
 
-    /// The sign-in that expires last; the earlier one in the list wins a tie. Entries without a token are skipped.
-    static func freshest(_ stored: [Data]) -> [String: Any]? {
-        stored.compactMap { data -> [String: Any]? in
+    /// The sign-in that expires last; the earlier one in the list wins a tie. Entries without a token
+    /// or with an unreadable expiry are skipped.
+    static func freshest(_ stored: [Data]) -> (creds: [String: Any], expiry: Date)? {
+        stored.compactMap { data -> (creds: [String: Any], expiry: Date)? in
             let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
             guard let creds = root?["claudeAiOauth"] as? [String: Any],
-                  let token = creds["accessToken"] as? String, !token.isEmpty else { return nil }
-            return creds
+                  let token = creds["accessToken"] as? String, !token.isEmpty,
+                  let expiry = expiry(creds) else { return nil }
+            return (creds, expiry)
         }
         .reduce(nil) { best, next in
             guard let best else { return next }
-            return expiry(next) > expiry(best) ? next : best
+            return next.expiry > best.expiry ? next : best
         }
     }
 
-    /// No expiry in the entry means it does not expire.
-    static func expiry(_ creds: [String: Any]) -> Date {
-        Parsers.number(creds["expiresAt"]).map { Date(timeIntervalSince1970: $0 / 1000) } ?? .distantFuture
+    /// No expiry in the entry means it does not expire; nil is an expiry we cannot read.
+    static func expiry(_ creds: [String: Any]) -> Date? {
+        guard let value = creds["expiresAt"], !(value is NSNull) else { return .distantFuture }
+        return Parsers.number(value).map { Date(timeIntervalSince1970: $0 / 1000) }
     }
 
     /// Version of the installed Claude Code from its path (`~/.local/share/claude/versions/2.1.332`,
@@ -89,10 +92,10 @@ public struct ClaudeSource: UsageSource {
             throw UsageError.message(configDir == nil ? L("not signed in to Claude Code")
                                                       : L("not signed in to Claude Code for this directory"))
         }
-        guard let creds = Self.freshest(stored), let token = creds["accessToken"] as? String
+        guard let (creds, expiry) = Self.freshest(stored), let token = creds["accessToken"] as? String
         else { throw UsageError.message(L("not signed in to Claude Code")) }
 
-        if Self.expiry(creds) < Date() {
+        if expiry < Date() {
             throw UsageError.message(L("token expired, run claude"))
         }
 
