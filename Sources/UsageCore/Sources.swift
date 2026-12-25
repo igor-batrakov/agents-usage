@@ -14,7 +14,8 @@ func expandedDir(_ path: String?) -> String? {
 // MARK: Claude Code
 
 /// The token comes from the Keychain through `/usr/bin/security`: it is already in the ACL of the item
-/// Claude Code creates, so no access prompt appears.
+/// Claude Code creates, so no access prompt appears. When Claude Code cannot write to the Keychain, it saves
+/// the token to `.credentials.json` and the Keychain item goes stale, so we read both and take the fresher one.
 /// We never refresh the token: the refresh token is single-use, and refreshing behind
 /// the CLI's back would log it out. If it expired, we ask the user to run claude.
 public struct ClaudeSource: UsageSource {
@@ -40,6 +41,30 @@ public struct ClaudeSource: UsageSource {
         return names.reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
     }
 
+    /// Where Claude Code keeps the credentials when the Keychain does not take them.
+    static func credentialsFile(configDir: String?) -> URL {
+        URL(fileURLWithPath: configDir ?? NSHomeDirectory() + "/.claude").appendingPathComponent(".credentials.json")
+    }
+
+    /// The sign-in that expires last; the earlier one in the list wins a tie. Entries without a token are skipped.
+    static func freshest(_ stored: [Data]) -> [String: Any]? {
+        stored.compactMap { data -> [String: Any]? in
+            let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+            guard let creds = root?["claudeAiOauth"] as? [String: Any],
+                  let token = creds["accessToken"] as? String, !token.isEmpty else { return nil }
+            return creds
+        }
+        .reduce(nil) { best, next in
+            guard let best else { return next }
+            return expiry(next) > expiry(best) ? next : best
+        }
+    }
+
+    /// No expiry in the entry means it does not expire.
+    static func expiry(_ creds: [String: Any]) -> Date {
+        Parsers.number(creds["expiresAt"]).map { Date(timeIntervalSince1970: $0 / 1000) } ?? .distantFuture
+    }
+
     /// Version of the installed Claude Code from its path (`~/.local/share/claude/versions/2.1.332`,
     /// `Caskroom/claude-code/2.1.332/claude`); otherwise the one checked last.
     static func cliVersion(candidates: [String] = candidates) -> String {
@@ -51,24 +76,23 @@ public struct ClaudeSource: UsageSource {
     }
 
     public func fetch() async throws -> UsageReport {
-        var found: Data?
+        var stored: [Data] = []
         for service in Self.keychainServices(configDir: configDir) {
             // No item: security exits with code 44; not an error, try the next variant.
             if let data = try? await ProcessRunner.run(
                 "/usr/bin/security", ["find-generic-password", "-s", service, "-w"], timeout: 5) {
-                found = data
-                break
+                stored.append(data)
             }
         }
-        guard let raw = found else {
+        if let data = try? Data(contentsOf: Self.credentialsFile(configDir: configDir)) { stored.append(data) }
+        guard !stored.isEmpty else {
             throw UsageError.message(configDir == nil ? L("not signed in to Claude Code")
                                                       : L("not signed in to Claude Code for this directory"))
         }
-        guard let creds = (try? JSONSerialization.jsonObject(with: raw) as? [String: Any])?["claudeAiOauth"] as? [String: Any],
-              let token = creds["accessToken"] as? String
+        guard let creds = Self.freshest(stored), let token = creds["accessToken"] as? String
         else { throw UsageError.message(L("not signed in to Claude Code")) }
 
-        if let expiresMs = Parsers.number(creds["expiresAt"]), Date(timeIntervalSince1970: expiresMs / 1000) < Date() {
+        if Self.expiry(creds) < Date() {
             throw UsageError.message(L("token expired, run claude"))
         }
 

@@ -58,7 +58,7 @@ curl -fsSL https://raw.githubusercontent.com/igor-batrakov/agents-usage/main/ins
 
 | Service | What it shows | Where the sign-in comes from |
 |---|---|---|
-| Claude Code | 5 hours, week, week per model, free resets | Claude Code login in the Keychain |
+| Claude Code | 5 hours, week, week per model, free resets | Claude Code login: the Keychain or `.credentials.json` |
 | Codex | 5 hours, week, free resets | `codex app-server` (Codex keeps its own login) |
 | Antigravity | Gemini, Claude and GPT model groups | `agy` CLI |
 | GitHub Copilot | Monthly chat, completions and premium requests | GitHub CLI (`gh auth login`) |
