@@ -41,6 +41,15 @@ public struct ClaudeSource: UsageSource {
         return names.reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
     }
 
+    /// `security` arguments for every item that may hold the sign-in. There can be several items of one name: the
+    /// account is the user name, or "unknown" when Claude Code ran without `USER` (a background job). A search by
+    /// name alone returns any one of them, maybe a stale one, so each is asked for; the last query is for other names.
+    static func keychainQueries(configDir: String?, user: String = NSUserName()) -> [[String]] {
+        keychainServices(configDir: configDir).flatMap { service in
+            [["-a", user], ["-a", "unknown"], []].map { ["find-generic-password", "-s", service] + $0 + ["-w"] }
+        }
+    }
+
     /// Where Claude Code keeps the credentials when the Keychain does not take them.
     static func credentialsFile(configDir: String?) -> URL {
         URL(fileURLWithPath: configDir ?? NSHomeDirectory() + "/.claude").appendingPathComponent(".credentials.json")
@@ -80,10 +89,13 @@ public struct ClaudeSource: UsageSource {
 
     public func fetch() async throws -> UsageReport {
         var stored: [Data] = []
-        for service in Self.keychainServices(configDir: configDir) {
+        // One limit for all queries: a locked Keychain must not hold back the file for long.
+        let deadline = Date().addingTimeInterval(5)
+        for query in Self.keychainQueries(configDir: configDir) {
+            let left = deadline.timeIntervalSinceNow
+            guard left > 0 else { break }
             // No item: security exits with code 44; not an error, try the next variant.
-            if let data = try? await ProcessRunner.run(
-                "/usr/bin/security", ["find-generic-password", "-s", service, "-w"], timeout: 5) {
+            if let data = try? await ProcessRunner.run("/usr/bin/security", query, timeout: left) {
                 stored.append(data)
             }
         }
