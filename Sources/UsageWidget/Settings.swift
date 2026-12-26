@@ -24,13 +24,15 @@ final class Settings {
     /// in the macOS 27 SDK @State is a macro, and its plugin (SwiftUIMacros) is missing from Command Line Tools.
     var selectedAccountID: UUID? {
         // The key draft belongs to the selected account: when the selection changes it must not carry over.
-        didSet { if selectedAccountID != oldValue { keyDraft = ""; keyMessage = nil } }
+        didSet { if selectedAccountID != oldValue { keyDraft = ""; keyMessage = nil; keySaved = nil } }
     }
     /// The open settings tab (0 is General). Not saved, lives here for the same reason.
     var selectedTab = 0
     /// The API key being entered and the result of saving it. Not saved: the key itself lives only in the Keychain.
     var keyDraft = ""
     var keyMessage: String?
+    /// Whether the selected account has a key in the Keychain; nil while unknown (not checked yet, or no answer).
+    var keySaved: Bool?
 
     var accounts: [Account] {
         didSet {

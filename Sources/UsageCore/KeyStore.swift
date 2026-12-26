@@ -23,6 +23,17 @@ public enum KeyStore {
         return key.isEmpty ? nil : key
     }
 
+    /// Whether a key is saved, without reading it (no `-w`); an error means the Keychain did not answer.
+    public static func exists(_ id: UUID) async throws -> Bool {
+        do {
+            _ = try await ProcessRunner.run(
+                "/usr/bin/security", ["find-generic-password", "-s", service, "-a", id.uuidString], timeout: 5)
+            return true
+        } catch UsageError.exit(_, let status) where status == notFound {
+            return false
+        }
+    }
+
     /// An empty key deletes. The written value is read back: `security -i` reports a failed command
     /// only on stderr. Returns whether the key changed (same key: nothing is done).
     @discardableResult
