@@ -22,10 +22,6 @@ From the audit of 20.11.2026. `Sources/UsageWidget` has no tests, and `ReviewCha
 Done when `describe`, `name(_:among:)`, `note` and `limitedReviewers` live in `UsageCore`, covered by tests, and
 the tab looks the same in the demo (`--demo-review`, en and ru).
 
-**B-04. API key field: Enter saves, the section shows a key is saved.** S
-From the audit of 20.11.2026. Done when Enter in the key field saves it like the Save button, and the section
-says whether a key is saved (never the key itself), in en and ru.
-
 ## P3
 
 **B-05. Review statistics on the Review chain tab.** M

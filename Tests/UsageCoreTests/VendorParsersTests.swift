@@ -182,7 +182,9 @@ private let days30: TimeInterval? = 30 * 86400
     @Test(.enabled(if: ProcessInfo.processInfo.environment["LIVE_KEYCHAIN"] != nil))
     func liveSaveReadReplaceDelete() async throws {
         let id = UUID()
+        #expect(try await !KeyStore.exists(id))
         #expect(try await KeyStore.save("test-key_1", for: id))
+        #expect(try await KeyStore.exists(id))
         #expect(try await KeyStore.lookup(id) == "test-key_1")
         // The same key: "unchanged".
         #expect(try await !KeyStore.save("test-key_1", for: id))
@@ -190,6 +192,7 @@ private let days30: TimeInterval? = 30 * 86400
         #expect(try await KeyStore.lookup(id) == "test-key_2")
         #expect(try await KeyStore.delete(id))
         #expect(try await KeyStore.lookup(id) == nil)
+        #expect(try await !KeyStore.exists(id))
         // Deleting a missing key is not an error, and not a change either.
         #expect(try await !KeyStore.delete(id))
     }

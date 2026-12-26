@@ -379,6 +379,7 @@ private struct AccountDetail: View {
                 if changed { settings.update(id) { $0.keyRevision = ($0.keyRevision ?? 0) + 1 } }
                 guard settings.selectedAccountID == id else { return }
                 if let submitted, settings.keyDraft == submitted { settings.keyDraft = "" }
+                settings.keySaved = submitted != nil
                 settings.keyMessage = changed ? done : same
             } catch {
                 if settings.selectedAccountID == id { settings.keyMessage = error.localizedDescription }
@@ -434,25 +435,46 @@ private struct AccountDetail: View {
         }
     }
 
-    /// The key is entered and goes straight to the Keychain; the field does not show it afterwards, only the result.
+    /// Saves the entered key: the Save button and Enter in the field. The demo never touches the real Keychain.
+    private func saveKey(_ id: UUID) {
+        let draft = settings.keyDraft
+        guard !Demo.isOn, !draft.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        keyChange(id, submitted: draft, done: L("key saved to Keychain"), same: L("this key is already saved")) {
+            try await KeyStore.save(draft, for: id)
+        }
+    }
+
+    /// Asks the Keychain whether the account has a key; queued after a running save or delete.
+    private func checkKey(_ id: UUID) {
+        guard !Demo.isOn else { return settings.keySaved = true }
+        settings.withKey(id) {
+            let saved = try? await KeyStore.exists(id)
+            if settings.selectedAccountID == id { settings.keySaved = saved }
+        }
+    }
+
+    /// The key is entered and goes straight to the Keychain; the field does not show it afterwards, only the result
+    /// and whether a key is saved.
     private var keySection: some View {
         let id = account.id
         return Section(L("API key")) {
             HStack {
                 SecureField(L("Key"), text: Binding(get: { settings.keyDraft }, set: { settings.keyDraft = $0 }),
-                            prompt: Text(L("Paste a key to replace the saved one")))
-                Button(L("Save")) {
-                    let draft = settings.keyDraft
-                    keyChange(id, submitted: draft, done: L("key saved to Keychain"), same: L("this key is already saved")) {
-                        try await KeyStore.save(draft, for: id)
-                    }
-                }
-                .disabled(Demo.isOn || settings.keyDraft.trimmingCharacters(in: .whitespaces).isEmpty)
+                            prompt: Text(settings.keySaved == false ? L("Paste a key") : L("Paste a key to replace the saved one")))
+                    .onSubmit { saveKey(id) }
+                Button(L("Save")) { saveKey(id) }
+                    .disabled(Demo.isOn || settings.keyDraft.trimmingCharacters(in: .whitespaces).isEmpty)
                 Button(L("Delete")) {
                     keyChange(id, submitted: nil, done: L("key deleted"), same: L("no key was saved")) { try await KeyStore.delete(id) }
                 }
                 // The demo never touches the real Keychain.
                 .disabled(Demo.isOn)
+            }
+            .task(id: id) { checkKey(id) }
+            if let saved = settings.keySaved {
+                Label(saved ? L("A key is saved") : L("No key is saved"),
+                      systemImage: saved ? "checkmark.circle.fill" : "key.slash")
+                    .foregroundStyle(saved ? Color(nsColor: Theme.nsAccent(.codex)) : Color.secondary)
             }
             HStack(spacing: 4) {
                 Text(settings.keyMessage ?? L("Stored in the macOS Keychain, never in settings or logs."))
