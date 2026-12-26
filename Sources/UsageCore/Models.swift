@@ -103,11 +103,15 @@ public struct CloudBilling: Codable, Equatable, Sendable {
         [dataset, project ?? "", service ?? "", period.rawValue].joined(separator: "|")
     }
 
-    /// The current period in the local calendar: from the start of this month (or ISO week, Monday) to the next.
-    public static func bounds(_ period: Period, now: Date, calendar: Calendar = .current) -> (start: Date, end: Date) {
+    /// Google Cloud starts its billing days and months at midnight US Pacific time, in Reports, invoices and budgets.
+    static let billingTimeZone = TimeZone(identifier: "America/Los_Angeles") ?? .current
+
+    /// The current period as Google Cloud bills it: from the start of this month (or ISO week, Monday) to the next,
+    /// in Pacific time. In local time the first hours of a month would be counted in another month than in Reports.
+    public static func bounds(_ period: Period, now: Date) -> (start: Date, end: Date) {
         // Billing months are Gregorian whatever calendar the Mac is set to (Hebrew, Islamic months differ).
         var cal = Calendar(identifier: period == .week ? .iso8601 : .gregorian)
-        cal.timeZone = calendar.timeZone
+        cal.timeZone = billingTimeZone
         let unit: Calendar.Component = period == .week ? .weekOfYear : .month
         let interval = cal.dateInterval(of: unit, for: now) ?? DateInterval(start: now, duration: 0)
         return (interval.start, interval.end)

@@ -22,11 +22,6 @@ From the audit of 20.11.2026. `Sources/UsageWidget` has no tests, and `ReviewCha
 Done when `describe`, `name(_:among:)`, `note` and `limitedReviewers` live in `UsageCore`, covered by tests, and
 the tab looks the same in the demo (`--demo-review`, en and ru).
 
-**B-03. Check Google Cloud spending against Billing Reports.** S · checked: 19.12.2026
-The billing export now has rows (4469 on 19.12.2026) and the app's `agents_usage_*` tables exist, so the source
-runs on real data, but the sum was never compared. Done when the `liveCloudBilling` test (`CLOUD_BILLING_LIVE=…`)
-passes and its month total matches Billing → Reports (Actual, not Live costs) for the same project and service.
-
 **B-04. API key field: Enter saves, the section shows a key is saved.** S
 From the audit of 20.11.2026. Done when Enter in the key field saves it like the Save button, and the section
 says whether a key is saved (never the key itself), in en and ru.

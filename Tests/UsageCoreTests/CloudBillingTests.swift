@@ -124,18 +124,19 @@ import Testing
         #expect(try await cache.data("bad", newerThan: 900, now: t, fetch: fetch) == Data("4".utf8))
     }
 
-    @Test func periodBoundsFollowTheLocalCalendar() throws {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Berlin"))
-        // Sunday 15 Nov 2026, 12:00 in Berlin.
-        let now = try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: 15, hour: 12)))
-        let month = CloudBilling.bounds(.month, now: now, calendar: calendar)
-        #expect(month.start == calendar.date(from: DateComponents(year: 2026, month: 11, day: 1)))
-        #expect(month.end == calendar.date(from: DateComponents(year: 2026, month: 12, day: 1)))
-        // The ISO week starts on Monday whatever the locale.
-        let week = CloudBilling.bounds(.week, now: now, calendar: calendar)
-        #expect(week.start == calendar.date(from: DateComponents(year: 2026, month: 11, day: 9)))
-        #expect(week.end == calendar.date(from: DateComponents(year: 2026, month: 11, day: 16)))
+    @Test func periodBoundsFollowGoogleBillingTime() throws {
+        func utc(_ text: String) throws -> Date { try Date(text, strategy: .iso8601) }
+        // 1 December, 07:00 UTC: already December in Europe, still November for Google (23:00 PST).
+        let before = CloudBilling.bounds(.month, now: try utc("2026-12-01T07:00:00Z"))
+        #expect(before.start == (try utc("2026-11-01T07:00:00Z"))) // PDT, before the clocks change that day
+        #expect(before.end == (try utc("2026-12-01T08:00:00Z")))
+        let after = CloudBilling.bounds(.month, now: try utc("2026-12-01T08:00:00Z"))
+        #expect(after.start == (try utc("2026-12-01T08:00:00Z")))
+        #expect(after.end == (try utc("2027-01-01T08:00:00Z")))
+        // The ISO week starts on Monday whatever the locale: Sunday 15 Nov belongs to the week of the 9th.
+        let week = CloudBilling.bounds(.week, now: try utc("2026-11-15T12:00:00Z"))
+        #expect(week.start == (try utc("2026-11-09T08:00:00Z")))
+        #expect(week.end == (try utc("2026-11-16T08:00:00Z")))
     }
 
     @Test func datasetIsCheckedBeforeItGoesIntoTheQuery() {
