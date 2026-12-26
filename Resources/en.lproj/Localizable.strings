@@ -64,6 +64,40 @@
 "can't start %@: %@" = "can't start %@: %@";
 "timed out after %d s" = "timed out after %d s";
 
+/* Sources/UsageCore/RevoTexts.swift */
+"default" = "default";
+"limit, resets %@" = "limit, resets %@";
+"CLI not found" = "CLI not found";
+"model has no effort levels revo passes" = "model has no effort levels revo passes";
+"invalid model name" = "invalid model name";
+"invalid project ID" = "invalid project ID";
+"never runs: no required reviewer above it" = "never runs: no required reviewer above it";
+"no fallback below it" = "no fallback below it";
+"↳ for %@" = "↳ for %@";
+"System default" = "System default";
+"required" = "required";
+"fallback" = "fallback";
+"Remove %@" = "Remove %@";
+"Add %@: %@, %@, %@" = "Add %@: %@, %@, %@";
+"%@: Google Cloud project %@" = "%@: Google Cloud project %@";
+"Order: %@" = "Order: %@";
+"%@: turn on" = "%@: turn on";
+"%@: turn off" = "%@: turn off";
+"%@: model %@ → %@" = "%@: model %@ → %@";
+"%@: effort %@ → %@" = "%@: effort %@ → %@";
+"%@: %@ → %@" = "%@: %@ → %@";
+"%@: steps in %@" = "%@: steps in %@";
+"default (gcloud)" = "default (gcloud)";
+"%@: Google Cloud project %@ → %@" = "%@: Google Cloud project %@ → %@";
+"Review rounds: %@ → %@" = "Review rounds: %@ → %@";
+"Review time limit: %@ → %@ min" = "Review time limit: %@ → %@ min";
+"Review language: %@ → %@" = "Review language: %@ → %@";
+"No review from a required reviewer: %@" = "No review from a required reviewer: %@";
+"if it hits a limit" = "if it hits a limit";
+"if it gives no review" = "if it gives no review";
+"commit with a note" = "commit with a note";
+"wait for my decision" = "wait for my decision";
+
 /* Sources/UsageCore/Revolver.swift */
 "This revo is too old for the app. Update it: %@" = "This revo is too old for the app. Update it: %@";
 "This revo is newer than the app. Update Agents Usage: Settings → About." = "This revo is newer than the app. Update Agents Usage: Settings → About.";
@@ -154,39 +188,7 @@
 "Choose the revo executable" = "Choose the revo executable";
 "No executable file at %@" = "No executable file at %@";
 "This is not revo, or a revo too old for the app. Update it: %@" = "This is not revo, or a revo too old for the app. Update it: %@";
-"default (gcloud)" = "default (gcloud)";
 "A reviewer has a model revo cannot use: choose another one." = "A reviewer has a model revo cannot use: choose another one.";
-"default" = "default";
-"limit, resets %@" = "limit, resets %@";
-"CLI not found" = "CLI not found";
-"model has no effort levels revo passes" = "model has no effort levels revo passes";
-"invalid model name" = "invalid model name";
-"invalid project ID" = "invalid project ID";
-"never runs: no required reviewer above it" = "never runs: no required reviewer above it";
-"no fallback below it" = "no fallback below it";
-"↳ for %@" = "↳ for %@";
-"System default" = "System default";
-"required" = "required";
-"fallback" = "fallback";
-"Remove %@" = "Remove %@";
-"Add %@: %@, %@, %@" = "Add %@: %@, %@, %@";
-"%@: Google Cloud project %@" = "%@: Google Cloud project %@";
-"Order: %@" = "Order: %@";
-"%@: turn on" = "%@: turn on";
-"%@: turn off" = "%@: turn off";
-"%@: model %@ → %@" = "%@: model %@ → %@";
-"%@: effort %@ → %@" = "%@: effort %@ → %@";
-"%@: %@ → %@" = "%@: %@ → %@";
-"%@: steps in %@" = "%@: steps in %@";
-"%@: Google Cloud project %@ → %@" = "%@: Google Cloud project %@ → %@";
-"Review rounds: %@ → %@" = "Review rounds: %@ → %@";
-"Review time limit: %@ → %@ min" = "Review time limit: %@ → %@ min";
-"Review language: %@ → %@" = "Review language: %@ → %@";
-"No review from a required reviewer: %@" = "No review from a required reviewer: %@";
-"if it hits a limit" = "if it hits a limit";
-"if it gives no review" = "if it gives no review";
-"commit with a note" = "commit with a note";
-"wait for my decision" = "wait for my decision";
 
 /* Sources/UsageWidget/ReviewChainTab.swift */
 "No required reviewer is on: reviews will not start." = "No required reviewer is on: reviews will not start.";
