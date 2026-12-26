@@ -92,6 +92,17 @@ import Testing
         #expect(withSlash.last == "Claude Code-credentials-03abf0ee")
     }
 
+    @Test func everyKeychainAccountIsAsked() {
+        let name = "Claude Code-credentials"
+        #expect(ClaudeSource.keychainQueries(configDir: nil, user: "test") == [
+            ["find-generic-password", "-s", name, "-a", "test", "-w"],
+            ["find-generic-password", "-s", name, "-a", "unknown", "-w"],
+            ["find-generic-password", "-s", name, "-w"],
+        ])
+        // Both spellings of the directory, three queries each.
+        #expect(ClaudeSource.keychainQueries(configDir: "/Users/test/.claude-work/", user: "test").count == 6)
+    }
+
     @Test func credentialsFileFollowsConfigDir() {
         #expect(ClaudeSource.credentialsFile(configDir: nil).path == NSHomeDirectory() + "/.claude/.credentials.json")
         #expect(ClaudeSource.credentialsFile(configDir: "/Users/test/.claude-work/").path
