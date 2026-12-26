@@ -106,6 +106,24 @@ private let days30: TimeInterval? = 30 * 86400
         let json = #"{"usage":{"limit":"0","used":"0"}}"#
         #expect(throws: UsageError.self) { try Parsers.kimi(Data(json.utf8)) }
     }
+
+    @Test func windowUnitsAndRemainingWithoutUsed() throws {
+        func window(_ duration: Int, _ unit: String) throws -> LimitWindow {
+            let json = #"""
+                {"limits":[{"window":{"duration":\#(duration),"timeUnit":"\#(unit)"},"detail":{"limit":"200","remaining":"50"}}]}
+                """#
+            return try #require(Parsers.kimi(Data(json.utf8)).windows.first)
+        }
+        let hours = try window(5, "TIME_UNIT_HOUR")
+        #expect(hours.id == "kimi-5h" && hours.title == "5 hours" && hours.isShort)
+        #expect(hours.duration == TimeInterval(18000))
+        #expect(hours.used == 0.75)   // 50 of 200 left
+        #expect(hours.resetsAt == nil)
+        let days = try window(3, "TIME_UNIT_DAY")
+        #expect(days.id == "kimi-limit-4320" && days.title == "3 days" && !days.isShort)
+        #expect(days.duration == TimeInterval(259_200))
+        #expect(try window(7, "TIME_UNIT_DAY").title == "Week")
+    }
 }
 
 @Suite struct OpenRouterParserTests {
@@ -125,6 +143,24 @@ private let days30: TimeInterval? = 30 * 86400
         #expect(throws: UsageError.self) {
             try Parsers.openRouter(key: Data(key.utf8), credits: Data(#"{"error":"x"}"#.utf8))
         }
+    }
+
+    @Test func withoutRemainingTheUsageOfThePeriodCounts() throws {
+        func used(_ fields: String) throws -> Double? {
+            try Parsers.openRouter(key: Data(#"{"data":{"limit":20,\#(fields)}}"#.utf8), credits: nil).windows.first?.used
+        }
+        #expect(try used(#""limit_reset":"weekly","usage_weekly":5,"usage":12"#) == 0.25)
+        // No usage for the period, or no period: the total usage.
+        #expect(try used(#""limit_reset":"daily","usage":10"#) == 0.5)
+        #expect(try used(#""limit_reset":null,"usage":15"#) == 0.75)
+        #expect(try used(#""limit_reset":null"#) == 0)
+        // An overspent key has a negative remainder: full, not over.
+        #expect(try used(#""limit_remaining":-3,"usage":23"#) == 1)
+    }
+
+    @Test func usageAboveTheCreditsIsAZeroBalance() throws {
+        let r = try Parsers.openRouter(key: Data(key.utf8), credits: Data(#"{"data":{"total_credits":5,"total_usage":6.5}}"#.utf8))
+        #expect(r.balances.map(\.amount) == [0])
     }
 
     @Test func noLimitAndNoCreditsShowsKeySpend() throws {

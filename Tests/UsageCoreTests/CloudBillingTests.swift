@@ -92,6 +92,22 @@ import Testing
         #expect(tables.count == 5)
     }
 
+    @Test func failuresSayWhatToDo() {
+        func text(_ status: Int, _ body: String) -> String {
+            CloudBillingSource.failure(Data(body.utf8), status, dataset: "p-12345.billing").localizedDescription
+        }
+        let google = #"{"error": {"code": 403, "message": "Access Denied: Table x"}}"#
+        #expect(text(401, google) == "gcloud token rejected. Run gcloud auth login")
+        #expect(text(404, google).hasPrefix("No billing export in p-12345.billing yet."))
+        #expect(text(403, google) == "BigQuery: Access Denied: Table x")
+        // No message to show: a body that is not JSON (a proxy page), or JSON without one.
+        #expect(text(502, "<html>Bad Gateway</html>") == "BigQuery: HTTP 502")
+        #expect(text(500, "{}") == "BigQuery: HTTP 500")
+        #expect(throws: UsageError.self) {
+            try Parsers.cloudBilling(Data("<html>".utf8), billing: CloudBilling(dataset: "p-12345.billing"), start: start, end: end)
+        }
+    }
+
     actor Counter {
         var n = 0
         func next() -> Int { n += 1; return n }
