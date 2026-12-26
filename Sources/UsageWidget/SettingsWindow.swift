@@ -382,7 +382,11 @@ private struct AccountDetail: View {
                 settings.keySaved = submitted != nil
                 settings.keyMessage = changed ? done : same
             } catch {
-                if settings.selectedAccountID == id { settings.keyMessage = error.localizedDescription }
+                guard settings.selectedAccountID == id else { return }
+                settings.keyMessage = error.localizedDescription
+                // The write may have gone through before the failure: ask again instead of showing the old state.
+                settings.keySaved = nil
+                checkKey(id)
             }
         }
     }
@@ -435,10 +439,13 @@ private struct AccountDetail: View {
         }
     }
 
+    /// Trims like `KeyStore.save`, for which an empty key means deletion: a pasted line break must not get there.
+    private var keyDraftIsEmpty: Bool { settings.keyDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
     /// Saves the entered key: the Save button and Enter in the field. The demo never touches the real Keychain.
     private func saveKey(_ id: UUID) {
         let draft = settings.keyDraft
-        guard !Demo.isOn, !draft.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        guard !Demo.isOn, !keyDraftIsEmpty else { return }
         keyChange(id, submitted: draft, done: L("key saved to Keychain"), same: L("this key is already saved")) {
             try await KeyStore.save(draft, for: id)
         }
@@ -463,7 +470,7 @@ private struct AccountDetail: View {
                             prompt: Text(settings.keySaved == false ? L("Paste a key") : L("Paste a key to replace the saved one")))
                     .onSubmit { saveKey(id) }
                 Button(L("Save")) { saveKey(id) }
-                    .disabled(Demo.isOn || settings.keyDraft.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .disabled(Demo.isOn || keyDraftIsEmpty)
                 Button(L("Delete")) {
                     keyChange(id, submitted: nil, done: L("key deleted"), same: L("no key was saved")) { try await KeyStore.delete(id) }
                 }
