@@ -32,7 +32,7 @@ spending: usage percentage and reset time for each window, amounts as a balance 
   subprocess launching (`ProcessRunner`), `UsageStore` (parallel polling of enabled accounts, timer),
   `Alerts` (when to notify), `PollPolicy` (low-power polling), `KeyStore` (API keys in the Keychain),
   `Updates` (latest GitHub release, version comparison), `Revolver` (the `revo` JSON contract, edits as
-  `apply` operations).
+  `apply` operations), `RevoTexts` (names, notes and confirmation lines of the review chain).
 - `Sources/UsageWidget` is AppKit (`NSStatusItem`, `NSPopover`, `NSPanel`, settings window) plus SwiftUI content.
   `Settings` holds all settings and the account list (JSON in UserDefaults, key `accounts`). `Notifier` delivers
   notifications, `HotKey` is the global shortcut (Carbon), `SystemState` reports lock, display sleep and battery.

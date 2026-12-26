@@ -119,8 +119,8 @@ struct ReviewChainTab: View {
                     }
                     Picker(L("No review from a required reviewer:"),
                            selection: Binding(get: { chainSettings.missingReview }, set: { chain.setMissingReview($0) })) {
-                        Text(chain.missingReview("ask")).tag("ask")
-                        Text(chain.missingReview("note")).tag("note")
+                        Text(chain.texts.missingReview("ask")).tag("ask")
+                        Text(chain.texts.missingReview("note")).tag("note")
                     }
                     .pickerStyle(.radioGroup)
                     .horizontalRadioGroupLayout()
@@ -128,7 +128,7 @@ struct ReviewChainTab: View {
                 .disabled(!chain.editable)
             }
             if let preview = chain.preview {
-                let lines = chain.describe(preview.diff)
+                let lines = chain.texts.describe(preview.diff)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(L("Apply these changes?")).fontWeight(.semibold)
                     // The window does not resize: a long diff scrolls, a short one takes only its own height.
@@ -251,7 +251,7 @@ private struct BlockRow: View {
                         .disabled(engine?.customModel == false)
                     Menu {
                         ForEach(engine?.models ?? [], id: \.self) { model in
-                            let name = chain.modelName(model)
+                            let name = chain.texts.modelName(model)
                             let isNew = engine?.discovered.contains(model) == true
                             Button(isNew ? L("%@ (new, no reviews yet)", name) : name) { chain.setModel(block.id, model) }
                         }
@@ -284,13 +284,13 @@ private struct BlockRow: View {
                     Picker("", selection: Binding(
                         get: { block.takesOver == RevoTakesOver.limit ? RevoTakesOver.limit : RevoTakesOver.anyFail },
                         set: { v in chain.update(block.id) { $0.takesOver = v } })) {
-                        Text(chain.condition(RevoTakesOver.limit)).tag(RevoTakesOver.limit)
-                        Text(chain.condition(RevoTakesOver.anyFail)).tag(RevoTakesOver.anyFail)
+                        Text(chain.texts.condition(RevoTakesOver.limit)).tag(RevoTakesOver.limit)
+                        Text(chain.texts.condition(RevoTakesOver.anyFail)).tag(RevoTakesOver.anyFail)
                     }
                     .labelsHidden()
                     .fixedSize()
                 }
-                if let note = chain.note(index, in: blocks, now: now) {
+                if let note = chain.texts.note(index, in: blocks, now: now) {
                     Text(note.text)
                         .font(.caption)
                         .foregroundStyle(note.warning ? Color(nsColor: Theme.amber) : .secondary)
@@ -321,11 +321,11 @@ private struct BlockRow: View {
             .fixedSize()
             .help(engine?.installed == false ? L("The CLI of this provider was not found") : L("Provider"))
         } else {
-            Text(chain.name(block))
+            Text(chain.texts.name(block))
                 .lineLimit(1)
                 .foregroundStyle(engine?.installed == false ? .secondary : .primary)
                 // revo's own name in the tooltip tells engines of one vendor apart ("Gemini Vertex").
-                .help(engine?.installed == false ? L("The CLI of this provider was not found") : engine?.display ?? chain.name(block))
+                .help(engine?.installed == false ? L("The CLI of this provider was not found") : engine?.display ?? chain.texts.name(block))
         }
     }
 
@@ -341,7 +341,7 @@ private struct BlockRow: View {
                 Button(L("default (gcloud)")) { chain.setProject(block.id, nil) }
                 Divider()
                 ForEach(engine.projects, id: \.id) { p in
-                    Button(chain.projectName(p.id, engine: engine.name)) { chain.setProject(block.id, p.id) }
+                    Button(chain.texts.projectName(p.id, engine: engine.name)) { chain.setProject(block.id, p.id) }
                 }
             } label: { EmptyView() }
             .menuStyle(.borderlessButton)
@@ -380,9 +380,9 @@ struct ReviewLimitsRow: View {
                     VStack(alignment: .leading, spacing: 1) {
                         ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                             let reset: String = Format.resetIn(item.until, now: now)
-                            let who: String = chain.name(item.required, among: blocks)
+                            let who: String = chain.texts.name(item.required, among: blocks)
                             if let by = item.by {
-                                Text(L("%@: limit, resets %@ → %@", who, reset, chain.name(by, among: blocks)))
+                                Text(L("%@: limit, resets %@ → %@", who, reset, chain.texts.name(by, among: blocks)))
                             } else {
                                 Text(L("%@: limit, resets %@, no review", who, reset))
                             }
@@ -390,7 +390,7 @@ struct ReviewLimitsRow: View {
                     }
                 } icon: { Image(systemName: "checklist") }
                 .help(L("Recorded by revo: %@", items.map {
-                    "\(chain.name($0.required, among: blocks)) \(Format.date($0.until))"
+                    "\(chain.texts.name($0.required, among: blocks)) \(Format.date($0.until))"
                 }.joined(separator: ", ")))
             }
             if let failure = chain.limitsFailure {

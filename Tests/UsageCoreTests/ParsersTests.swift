@@ -152,6 +152,21 @@ private let wk: TimeInterval? = 7 * 86400
         #expect(throws: UsageError.self) { try Parsers.agy(Data(#"{"status":"ERROR"}"#.utf8)) }
     }
 
+    @Test func disabledBucketsAreSkipped() throws {
+        func answer(_ disabled: Bool) -> Data {
+            Data(#"""
+                {"command": {"data": {"groups": [{"name": "Gemini models", "buckets": [
+                 {"id": "w", "window": "weekly", "remaining_fraction": 0.25, "disabled": \#(disabled)},
+                 {"id": "s", "window": "5h", "remaining_fraction": 0.5, "disabled": false}]}]}}}
+                """#.utf8)
+        }
+        #expect(try Parsers.agy(answer(true)).windows.map(\.id) == ["agy-s"])
+        #expect(try Parsers.agy(answer(false)).windows.map(\.id) == ["agy-s", "agy-w"])
+        // Nothing but disabled ones: an error, not an empty list.
+        let none = #"{"command": {"data": {"groups": [{"name": "x", "buckets": [{"window": "5h", "remaining_fraction": 1, "disabled": true}]}]}}}"#
+        #expect(throws: UsageError.message("no limit windows in the response")) { try Parsers.agy(Data(none.utf8)) }
+    }
+
     /// Invariant 10: without a bucket id the window id is the English title, as saved by earlier versions,
     /// whatever the language.
     @Test func fallbackIDIgnoresTheLanguage() throws {
@@ -204,6 +219,14 @@ private let wk: TimeInterval? = 7 * 86400
         #expect(Format.resetIn(now.addingTimeInterval(8 * 86400 + 21 * 3600), now: now, days: true) == "in 8d")
         #expect(Format.resetIn(now.addingTimeInterval(72 * 60), now: now, days: true) == "in 1h 12m")
         #expect(Format.resetIn(now.addingTimeInterval(10), now: now) == "in 1m")
+        // Round boundaries: no "0h" or "0m" tail, and the last minutes round up to the next unit.
+        #expect(Format.resetIn(now.addingTimeInterval(86400), now: now) == "in 1d")
+        #expect(Format.resetIn(now.addingTimeInterval(86400 - 30), now: now) == "in 1d")
+        #expect(Format.resetIn(now.addingTimeInterval(86400 + 59 * 60), now: now) == "in 1d")
+        #expect(Format.resetIn(now.addingTimeInterval(2 * 3600), now: now) == "in 2h")
+        #expect(Format.resetIn(now.addingTimeInterval(2 * 3600 - 30), now: now) == "in 2h")
+        #expect(Format.resetIn(now.addingTimeInterval(86400), now: now, days: true) == "in 1d")
+        #expect(Format.resetIn(now, now: now) == "reset")
         #expect(Format.resetIn(now.addingTimeInterval(-5), now: now) == "reset")
         #expect(Format.percent(0.0074) == "1%")
         #expect(Format.ago(now.addingTimeInterval(-300), now: now) == "5 min ago")
