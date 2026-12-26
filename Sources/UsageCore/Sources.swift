@@ -89,9 +89,13 @@ public struct ClaudeSource: UsageSource {
 
     public func fetch() async throws -> UsageReport {
         var stored: [Data] = []
+        // One limit for all queries: a locked Keychain must not hold back the file for long.
+        let deadline = Date().addingTimeInterval(5)
         for query in Self.keychainQueries(configDir: configDir) {
+            let left = deadline.timeIntervalSinceNow
+            guard left > 0 else { break }
             // No item: security exits with code 44; not an error, try the next variant.
-            if let data = try? await ProcessRunner.run("/usr/bin/security", query, timeout: 5) {
+            if let data = try? await ProcessRunner.run("/usr/bin/security", query, timeout: left) {
                 stored.append(data)
             }
         }
